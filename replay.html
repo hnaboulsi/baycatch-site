@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baymax Replay</title>
+<style>
+  :root {
+    --bg: #111213;
+    --ink: #ecebe8;
+    --ink-2: #a4a39d;
+    --ink-3: #6f6e69;
+    --line: rgba(255,255,255,0.09);
+    --panel: rgba(22,23,24,0.72);
+    --accent: #b5dc3c;
+    --caught: #2fb27a;
+    --bounced: #e0a22a;
+    --missed: #e2574c;
+    --neutral: #8d8c86;
+  }
+  :root[data-theme="light"] {
+    --bg: #eeede9;
+    --ink: #161616;
+    --ink-2: #55544f;
+    --ink-3: #8a8983;
+    --line: rgba(0,0,0,0.09);
+    --panel: rgba(250,250,248,0.78);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased; overflow: hidden; }
+  #stage { position: absolute; inset: 0; display: grid; place-items: center; }
+  #frame { position: relative; width: 100%; height: 100%; }
+  #frame.boxed { outline: 1px solid var(--line); }
+  canvas { display: block; width: 100%; height: 100%; }
+  .ui { transition: opacity .25s; }
+  body.clean .ui { opacity: 0; pointer-events: none; }
+
+  #caption { position: absolute; left: 28px; top: 24px; pointer-events: none; }
+  #caption .t { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  #caption .s { color: var(--ink-2); margin-top: 2px; font-size: 13px; }
+  #caption .chip { display: inline-flex; align-items: center; gap: 6px; }
+  #caption .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  #clock { position: absolute; right: 28px; top: 24px; font: 500 22px/1 "SF Mono", ui-monospace, Menlo, monospace;
+    color: var(--ink); font-variant-numeric: tabular-nums; pointer-events: none; letter-spacing: -0.02em; }
+  #clock small { display: block; text-align: right; font: 12px/1.6 -apple-system, sans-serif; color: var(--ink-3); letter-spacing: 0; }
+  body.clean.keep-caption #caption, body.clean.keep-caption #clock { opacity: 1; }
+
+  #bar { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+    width: min(860px, calc(100% - 32px)); background: var(--panel); backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+  button { font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 7px;
+    padding: 5px 9px; cursor: pointer; white-space: nowrap; }
+  button:hover { background: var(--line); }
+  button[aria-pressed="true"] { background: var(--line); color: var(--ink); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #play { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; }
+  #play svg { width: 14px; height: 14px; fill: var(--ink); }
+  .seg { display: flex; gap: 2px; color: var(--ink-2); }
+  .seg button { color: var(--ink-2); }
+  .seg button[aria-pressed="true"] { color: var(--ink); }
+
+  #track { position: relative; height: 32px; cursor: pointer; }
+  #track .rail { position: absolute; left: 0; right: 0; top: 15px; height: 2px; background: var(--line); border-radius: 2px; }
+  #track .fill { position: absolute; left: 0; top: 15px; height: 2px; background: var(--ink-2); border-radius: 2px; }
+  #track .knob { position: absolute; top: 10px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink); }
+  #track .ev { position: absolute; top: 0; transform: translateX(-50%); font-size: 10.5px; color: var(--ink-3); white-space: nowrap; }
+  #track .ev::after { content: ""; position: absolute; left: 50%; top: 14px; width: 1px; height: 6px; background: var(--ink-3); }
+  #track .ev.low { top: 22px; }
+  #track .ev.low::after { top: -7px; }
+
+  #top { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); display: flex; gap: 8px;
+    background: var(--panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
+  #top .sep { width: 1px; background: var(--line); margin: 4px 2px; }
+
+  #list { position: absolute; left: 20px; top: 96px; bottom: 200px; width: 260px; overflow: auto;
+    background: var(--panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: 12px; padding: 6px; display: none; }
+  body.show-list #list { display: block; }
+  #list h3 { font-size: 11px; font-weight: 500; color: var(--ink-3); margin: 10px 8px 4px; text-transform: none; }
+  #list button { width: 100%; text-align: left; display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; }
+  #list button .meta { color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 12px; }
+  #list button .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  #legend { position: absolute; left: 28px; bottom: 92px; display: grid; gap: 5px; color: var(--ink-2); font-size: 12px; pointer-events: none; }
+  #legend div { display: flex; align-items: center; gap: 8px; }
+  #legend i { width: 18px; display: inline-flex; justify-content: center; }
+  #note { position: absolute; right: 28px; bottom: 92px; max-width: 300px; text-align: right; color: var(--ink-3); font-size: 11.5px; pointer-events: none; }
+  #keys { color: var(--ink-3); font-size: 11.5px; }
+  @media (max-width: 1180px) {
+    #top { top: 76px; } #top button { padding: 5px 7px; font-size: 12px; }
+    #legend { font-size: 11px; } #note { display: none; }
+  }
+  @media (max-width: 720px) {
+    #legend, #note, #keys, #clock small { display: none; }
+    #caption { max-width: 62%; }
+    #top { top: auto; bottom: 86px; flex-wrap: wrap; justify-content: center; width: calc(100% - 32px); }
+    #caption { left: 16px; top: 16px; } #clock { right: 16px; top: 16px; }
+    #bar { grid-template-columns: auto 1fr; } #bar .speed { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame"><canvas id="c"></canvas>
+  <div id="caption" class="ui"><div class="t" id="title"></div><div class="s" id="sub"></div></div>
+  <div id="clock" class="ui"><span id="time">0.00 s</span><small>since tracking started</small></div>
+</div></div>
+
+<div id="top" class="ui" role="toolbar" aria-label="View">
+  <div class="seg" id="views"></div>
+  <div class="sep"></div>
+  <div class="seg">
+    <button id="listBtn" aria-pressed="false" title="Throws (T)">Throws</button>
+    <button id="aspectBtn" title="Frame (A)">Fill</button>
+    <button id="themeBtn" title="Theme">Light</button>
+    <button id="cleanBtn" title="Hide controls (H)">Hide UI</button>
+  </div>
+</div>
+
+<div id="list" class="ui" aria-label="Throws"></div>
+
+<div id="legend" class="ui">
+  <div><i><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#b5dc3c"/></svg></i>Ball, triangulated from 2 cameras</div>
+  <div><i><svg width="18" height="4"><line x1="0" y1="2" x2="18" y2="2" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/></svg></i>Path the robot predicted (5-point fit)</div>
+  <div><i><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></i>Where it aimed the scoop</div>
+  <div><i><svg width="14" height="10"><rect x="1" y="1" width="12" height="8" rx="2" fill="#d9d8d3"/></svg></i>Arm: logged joint angles + kinematics</div>
+</div>
+<div id="note" class="ui"></div>
+
+<div id="bar" class="ui">
+  <button id="play" aria-label="Play"><svg viewBox="0 0 14 14" id="playIcon"></svg></button>
+  <div id="track" aria-label="Timeline"><div class="rail"></div><div class="fill"></div><div class="knob"></div></div>
+  <div class="seg speed" id="speeds"></div>
+</div>
+
+<script src="data/replay.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const D = window.REPLAY, S = D.scene;
+const G = 9.81;
+const COLORS = { caught: '#2fb27a', bounced: '#e0a22a', missed: '#e2574c', unmarked: '#8d8c86', rejected: '#8d8c86', bad_throw: '#8d8c86' };
+const WORDS = { caught: 'Caught', bounced: 'Bounced out', missed: 'Missed', unmarked: 'Not marked', rejected: 'Arm did not move', bad_throw: 'Bad throw (excluded)' };
+const store = { get(k, d) { try { const v = localStorage.getItem('baymax.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+                set(k, v) { try { localStorage.setItem('baymax.' + k, JSON.stringify(v)); } catch {} } };
+
+THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(35, 1, 0.02, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(1.5, 2.5, 5); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6; sun.shadow.bias = -0.0004;
+Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -2, near: 0.5, far: 14 });
+sun.target.position.set(0.4, 0.9, -0.6); scene.add(sun, sun.target);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x404040, 0.5));
+
+// floor and pedestal are context only: the floor sits just below the lowest ball point the cameras saw
+const FLOOR = -0.63;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.28 }));
+floor.position.z = FLOOR; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(8, 32, 0xffffff, 0xffffff);
+grid.rotation.x = Math.PI / 2; grid.position.set(0.3, 1.2, FLOOR + 0.0005);
+grid.material.transparent = true; grid.material.opacity = 0.045; grid.material.depthWrite = false;
+scene.add(grid);
+const pedMat = new THREE.MeshStandardMaterial({ color: 0x5a5b5e, roughness: 0.8, metalness: 0.1 });
+const pedestal = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, -FLOOR), pedMat);
+pedestal.position.set(0, 0, FLOOR / 2); pedestal.castShadow = true; pedestal.receiveShadow = true; scene.add(pedestal);
+
+// ---- arm (UR7e: UR5e DH parameters, base_link = DH base rotated 180 deg about z) ----
+function dh(theta, d, a, alpha) {
+  const ct = Math.cos(theta), st = Math.sin(theta), ca = Math.cos(alpha), sa = Math.sin(alpha);
+  return new THREE.Matrix4().set(ct, -st * ca, st * sa, a * ct, st, ct * ca, -ct * sa, a * st, 0, sa, ca, d, 0, 0, 0, 1);
+}
+function fk(q) {
+  let T = new THREE.Matrix4().makeScale(-1, -1, 1);
+  const out = [T.clone()];
+  for (let i = 0; i < 6; i++) { T = T.clone().multiply(dh(q[i], S.dh.d[i], S.dh.a[i], S.dh.alpha[i])); out.push(T); }
+  return out;
+}
+const matBody = new THREE.MeshStandardMaterial({ color: 0xd9d8d3, roughness: 0.42, metalness: 0.15 });
+const matCap = new THREE.MeshStandardMaterial({ color: 0x5f7488, roughness: 0.5, metalness: 0.1 });
+const matDark = new THREE.MeshStandardMaterial({ color: 0x2a2b2d, roughness: 0.6, metalness: 0.2 });
+const matScoop = new THREE.MeshStandardMaterial({ color: 0xf1eee7, roughness: 0.62, metalness: 0.0, side: THREE.DoubleSide });
+const unitCyl = new THREE.CylinderGeometry(1, 1, 1, 48);
+function part(mat) { const m = new THREE.Mesh(unitCyl, mat); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; }
+const Y = new THREE.Vector3(0, 1, 0);
+function span(mesh, a, b, r) {
+  const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+  mesh.position.copy(a).addScaledVector(d, 0.5);
+  mesh.quaternion.setFromUnitVectors(Y, d.clone().normalize());
+  mesh.scale.set(r, len, r);
+}
+const base = part(matBody), baseRing = part(matCap);
+const housings = [part(matBody), part(matBody), part(matBody), part(matBody), part(matBody)];
+const caps = [part(matCap), part(matCap), part(matCap), part(matCap), part(matCap)];
+const links = [part(matBody), part(matBody)];
+const flange = part(matDark);
+const wrist3 = new THREE.Group(); wrist3.matrixAutoUpdate = false; scene.add(wrist3);
+{ // gripper (schematic) and the printed scoop, in wrist_3_link coordinates
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.085, 0.12), matDark);
+  body.position.set(0, 0, 0.07); body.castShadow = true; wrist3.add(body);
+  for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.016, 0.05), matDark);
+    f.position.set(-0.035, 0.012 * s + 0.004, 0.165); f.castShadow = true; wrist3.add(f); }
+  let g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(S.scoop, 3));
+  g.deleteAttribute('normal'); g = mergeVertices(g, 1e-4); g.computeVertexNormals();
+  const scoop = new THREE.Mesh(g, matScoop); scoop.castShadow = true; scoop.receiveShadow = true; wrist3.add(scoop);
+}
+const P = i => new THREE.Vector3().setFromMatrixPosition(i);
+const Z = T => new THREE.Vector3().setFromMatrixColumn(T, 2);
+function setArm(q) {
+  const F = fk(q), o = F.map(P);
+  span(base, new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, 0.1), 0.068);
+  span(baseRing, new THREE.Vector3(0, 0, 0.1), new THREE.Vector3(0, 0, 0.115), 0.069);
+  // shoulder pan housing up to the shoulder axis
+  span(housings[0], new THREE.Vector3(0, 0, 0.11), o[1].clone().add(new THREE.Vector3(0, 0, 0.06)), 0.058);
+  const axes = [[1, 0.16, 0.062], [2, 0.13, 0.052], [3, null, 0.042], [4, null, 0.042]];
+  for (let k = 0; k < 4; k++) {
+    const [i, w, r] = axes[k], z = Z(F[i]), c = o[i];
+    if (w) span(housings[k + 1], c.clone().addScaledVector(z, -w / 2), c.clone().addScaledVector(z, w / 2), r);
+    else span(housings[k + 1], c.clone().addScaledVector(z, -0.05), o[i + 1].clone().addScaledVector(Z(F[i]), 0.0), r);
+    const capEnd = w ? c.clone().addScaledVector(z, w / 2) : c.clone().addScaledVector(z, -0.05);
+    span(caps[k], capEnd, capEnd.clone().addScaledVector(z, w ? 0.012 : -0.012), r * 1.01);
+  }
+  span(caps[4], o[5].clone(), o[5].clone().addScaledVector(Z(F[5]), 0.004), 0.043);
+  span(links[0], o[1], o[2], 0.046);
+  span(links[1], o[2], o[3], 0.037);
+  span(flange, o[5].clone().addScaledVector(Z(F[5]), -0.045), o[6], 0.041);
+  wrist3.matrix.copy(F[6]); wrist3.matrixWorldNeedsUpdate = true;
+}
+
+// ---- tag and cameras ----
+{
+  const t = S.tag, [r, p, y] = t.rpy_deg.map(v => v * Math.PI / 180);
+  const m = new THREE.Matrix4().makeRotationZ(y).multiply(new THREE.Matrix4().makeRotationY(p)).multiply(new THREE.Matrix4().makeRotationX(r));
+  m.setPosition(...t.xyz);
+  const g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix.copy(m); scene.add(g);
+  const white = new THREE.Mesh(new THREE.PlaneGeometry(t.size * 1.1, t.size * 1.1), new THREE.MeshStandardMaterial({ color: 0xbdbcb6, roughness: 0.9, side: THREE.DoubleSide }));
+  const black = new THREE.Mesh(new THREE.PlaneGeometry(t.size, t.size), new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.9, side: THREE.DoubleSide }));
+  black.position.z = 0.002; g.add(white, black);
+}
+const camGroups = {};
+function buildCameras(set) {
+  for (const k in camGroups) scene.remove(camGroups[k]);
+  for (const [name, c] of Object.entries(S.cameras[set])) {
+    const g = new THREE.Group(), R = c.R;
+    const m = new THREE.Matrix4().set(R[0][0], R[0][1], R[0][2], c.center[0], R[1][0], R[1][1], R[1][2], c.center[1], R[2][0], R[2][1], R[2][2], c.center[2], 0, 0, 0, 1);
+    g.matrixAutoUpdate = false; g.matrix.copy(m);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.03, 0.03), matDark); body.position.z = -0.015;
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.01, 24), new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.2 }));
+    lens.rotation.x = Math.PI / 2; lens.position.z = 0.003;
+    const L = 0.32, hw = L * c.w / 2 / c.fy, hh = L * c.h / 2 / c.fy;
+    const pts = [[0,0,0],[hw,hh,L],[0,0,0],[-hw,hh,L],[0,0,0],[hw,-hh,L],[0,0,0],[-hw,-hh,L],[hw,hh,L],[-hw,hh,L],[-hw,hh,L],[-hw,-hh,L],[-hw,-hh,L],[hw,-hh,L],[hw,-hh,L],[hw,hh,L]];
+    const fr = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p))),
+      new THREE.LineBasicMaterial({ color: 0x9a9993, transparent: true, opacity: 0.45 }));
+    g.add(body, lens, fr); scene.add(g); camGroups[name] = g;
+  }
+}
+
+// ---- ball, trail, predicted path, aim ring ----
+const ballMat = new THREE.MeshStandardMaterial({ color: 0xb5dc3c, roughness: 0.85, transparent: true });
+const ball = new THREE.Mesh(new THREE.SphereGeometry(0.034, 40, 24), ballMat); ball.castShadow = true; scene.add(ball);
+const trailMat = new THREE.LineBasicMaterial({ color: 0xb5dc3c, transparent: true, opacity: 0.7 });
+let trail = new THREE.Line(new THREE.BufferGeometry(), trailMat); scene.add(trail);
+const predMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.025, gapSize: 0.02, transparent: true, opacity: 0.0 });
+let predLine = new THREE.Line(new THREE.BufferGeometry(), predMat); scene.add(predLine);
+const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.083, 0.089, 96), ringMat); scene.add(ring);
+const aimDot = new THREE.Mesh(new THREE.CircleGeometry(0.008, 24), ringMat); scene.add(aimDot);
+const shadowDisc = new THREE.Mesh(new THREE.CircleGeometry(0.034, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.0, depthWrite: false }));
+scene.add(shadowDisc);
+
+// ---- state ----
+const tosses = D.tosses;
+const order = [...D.featured.map(id => tosses.find(t => t.id === id)), ...tosses.filter(t => !t.label)];
+let cur = null, t = -0.4, tEnd = 2, playing = true, speed = store.get('speed', 0.5);
+
+function pathAt(f, tt) {
+  const s = tt - f.t0;
+  return new THREE.Vector3(f.p0[0] + f.v[0] * s, f.p0[1] + f.v[1] * s, f.p0[2] + f.v[2] * s - 0.5 * G * s * s);
+}
+function jointsAt(tt) {
+  const J = cur.joints;
+  if (!J.length) return S.ready;
+  if (tt <= J[0][0]) return J[0].slice(1);
+  if (tt >= J[J.length - 1][0]) return J[J.length - 1].slice(1);
+  let lo = 0, hi = J.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (J[m][0] <= tt) lo = m; else hi = m; }
+  const a = J[lo], b = J[hi], w = (tt - a[0]) / (b[0] - a[0]);
+  return a.slice(1).map((v, i) => v + (b[i + 1] - v) * w);
+}
+function ballAt(tt) {
+  const pts = cur.points;
+  if (!pts.length || tt < pts[0][0]) return null;
+  const last = pts[pts.length - 1];
+  if (tt <= last[0]) {
+    let i = 0; while (i < pts.length - 1 && pts[i + 1][0] < tt) i++;
+    const a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)];
+    if (b[0] - a[0] > 0.12) return { p: new THREE.Vector3(...a.slice(1)), est: false };
+    const w = b[0] === a[0] ? 0 : (tt - a[0]) / (b[0] - a[0]);
+    return { p: new THREE.Vector3(a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w, a[3] + (b[3] - a[3]) * w), est: false };
+  }
+  if (tt - last[0] < 0.25) return { p: new THREE.Vector3(...last.slice(1)), est: true, fade: 1 - (tt - last[0]) / 0.25 };
+  return null;
+}
+
+function select(toss) {
+  cur = toss;
+  buildCameras(toss.commit === '30d4c01' ? '30d4c01' : '0bd89d7');
+  const ends = [toss.points.length ? toss.points[toss.points.length - 1][0] + 0.4 : 1.2, toss.arm ? toss.arm.settled + 0.5 : 1.2];
+  tEnd = Math.min(Math.max(...ends, 1.4), 3.2);
+  t = -0.3;
+  scene.remove(trail);
+  trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints(toss.points.map(p => new THREE.Vector3(p[1], p[2], p[3]))), trailMat);
+  scene.add(trail);
+  // predicted path: from the first fitted point to the predicted crossing
+  scene.remove(predLine);
+  if (toss.pfit) {
+    const n = 80, a = toss.pfit.t_first, b = toss.pred.t, arr = [];
+    for (let i = 0; i <= n; i++) arr.push(pathAt(toss.pfit, a + (b - a) * i / n));
+    predLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(arr), predMat);
+    predLine.computeLineDistances(); scene.add(predLine);
+    ring.position.set(toss.aim[0], toss.aim[1], toss.aim[2] + 0.002);
+    aimDot.position.copy(ring.position);
+  }
+  const c = COLORS[toss.class];
+  document.getElementById('title').textContent = toss.label || `Toss ${toss.id}`;
+  document.getElementById('sub').innerHTML =
+    `<span class="chip"><span class="dot" style="background:${c}"></span>${WORDS[toss.class]}</span>` +
+    ` &nbsp;·&nbsp; Toss ${toss.id} &nbsp;·&nbsp; 12/7 ${toss.time}` +
+    (toss.miss_cm != null && toss.class !== 'rejected' ? ` &nbsp;·&nbsp; ball ${toss.miss_cm.toFixed(0)} cm from scoop center` : '');
+  document.getElementById('note').textContent = toss.exact_config ? '' :
+    'Replayed with the camera calibration saved later that night, which can put the ball up to 2 cm off.';
+  // timeline events
+  const track = document.getElementById('track');
+  track.querySelectorAll('.ev').forEach(e => e.remove());
+  const evs = [];
+  // in priority order; a label that has no room in either row keeps only its tick
+  if (toss.fit) evs.push(['Ball arrives', toss.fit.t_cross]);
+  else if (toss.pred) evs.push(['Predicted arrival', toss.pred.t]);
+  if (toss.arm && toss.class !== 'rejected') evs.push(['Arm starts', toss.arm.onset]);
+  if (toss.pred) evs.push(['Prediction', toss.pred.commit_t]);
+  if (toss.arm && toss.class !== 'rejected') evs.push(['Arm settled', toss.arm.settled]);
+  const rows = [[], []], W = track.clientWidth || 600;
+  for (const [name, tt] of evs) {
+    const e = document.createElement('div'); e.className = 'ev'; e.textContent = name; e.title = name;
+    const x = (tt + 0.3) / (tEnd + 0.3);
+    e.style.left = (100 * x) + '%'; track.appendChild(e);
+    const w = e.offsetWidth, a = x * W - w / 2 - 8, b = x * W + w / 2 + 8;
+    const row = rows.findIndex(r => r.every(([c, d]) => b < c || a > d));
+    if (row < 0) { e.style.color = 'transparent'; continue; }
+    if (row) e.classList.add('low');
+    rows[row].push([a, b]);
+  }
+  document.querySelectorAll('#list button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.id === toss.id)));
+  store.set('toss', toss.id);
+}
+
+function update() {
+  setArm(jointsAt(t));
+  const b = ballAt(t);
+  ball.visible = !!b;
+  if (b) { ball.position.copy(b.p); ballMat.opacity = b.est ? b.fade : 1; }
+  shadowDisc.visible = false;
+  // trail: measured points up to now
+  let n = 0; for (const p of cur.points) { if (p[0] > t) break; n++; }
+  trail.geometry.setDrawRange(0, n);
+  const shown = cur.pred && t >= cur.pred.commit_t;
+  const k = shown ? Math.min(1, (t - cur.pred.commit_t) / 0.12) : 0;
+  predMat.opacity = 0.75 * k; ringMat.opacity = 0.9 * k;
+  const frac = (t + 0.3) / (tEnd + 0.3);
+  document.querySelector('#track .fill').style.width = (100 * frac) + '%';
+  document.querySelector('#track .knob').style.left = (100 * frac) + '%';
+  document.getElementById('time').textContent = (t >= 0 ? '+' : '−') + Math.abs(t).toFixed(2) + ' s';
+}
+
+// ---- views ----
+const VIEWS = {
+  Thrower: { eye: [1.15, 2.7, 0.95], at: [0.45, 0.45, 0.38] },
+  Side: { eye: [2.55, 0.75, 0.85], at: [0.35, 0.75, 0.42] },
+  Robot: { eye: [1.55, -1.0, 1.05], at: [0.45, 0.85, 0.3] },
+  Top: { eye: [0.42, 0.62, 3.4], at: [0.42, 0.82, 0] },
+  'Front cam': { cam: 'front' }, 'Side cam': { cam: 'side' },
+};
+let viewName = store.get('view', 'Thrower'), anim = null;
+function viewPose(name) {
+  const v = VIEWS[name];
+  if (!v.cam) return { eye: new THREE.Vector3(...v.eye), at: new THREE.Vector3(...v.at), up: new THREE.Vector3(0, 0, 1), fov: 35 };
+  const c = S.cameras[cur.commit === '30d4c01' ? '30d4c01' : '0bd89d7'][v.cam], R = c.R;
+  const fwd = new THREE.Vector3(R[0][2], R[1][2], R[2][2]), up = new THREE.Vector3(-R[0][1], -R[1][1], -R[2][1]);
+  const eye = new THREE.Vector3(...c.center);
+  return { eye, at: eye.clone().addScaledVector(fwd, 3), up, fov: 2 * Math.atan(c.h / 2 / c.fy) * 180 / Math.PI };
+}
+function setView(name, instant) {
+  viewName = name; store.set('view', name);
+  const to = viewPose(name), from = { eye: camera.position.clone(), at: controls.target.clone(), up: camera.up.clone(), fov: camera.fov };
+  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === name)));
+  if (instant) { anim = { from: to, to, k: 1 }; applyPose(to); return; }
+  anim = { from, to, k: 0 };
+}
+function applyPose(p) {
+  camera.position.copy(p.eye); camera.up.copy(p.up); controls.target.copy(p.at);
+  camera.fov = p.fov; camera.updateProjectionMatrix(); camera.lookAt(p.at);
+}
+const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+// ---- UI ----
+const views = document.getElementById('views');
+for (const name of Object.keys(VIEWS)) {
+  const b = document.createElement('button'); b.textContent = name; b.onclick = () => setView(name); views.appendChild(b);
+}
+const speeds = document.getElementById('speeds');
+for (const [label, v] of [['1×', 1], ['½×', 0.5], ['¼×', 0.25]]) {
+  const b = document.createElement('button'); b.textContent = label; b.dataset.v = v;
+  b.onclick = () => { speed = v; store.set('speed', v); markSpeed(); }; speeds.appendChild(b);
+}
+function markSpeed() { speeds.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === speed))); }
+markSpeed();
+const list = document.getElementById('list');
+function addHeading(text) { const h = document.createElement('h3'); h.textContent = text; list.appendChild(h); }
+addHeading('Representative throws');
+order.forEach((toss, i) => {
+  if (i === tosses.filter(t => t.label).length) addHeading('All throws with arm data, 02:24–02:46');
+  const b = document.createElement('button'); b.dataset.id = toss.id;
+  b.innerHTML = `<span class="dot" style="width:8px;height:8px;border-radius:50%;background:${COLORS[toss.class]}"></span>` +
+    `<span class="name">${toss.label || WORDS[toss.class]}</span><span class="meta">#${toss.id}</span>`;
+  b.onclick = () => select(toss); list.appendChild(b);
+});
+const listBtn = document.getElementById('listBtn');
+function toggleList(v) { document.body.classList.toggle('show-list', v); listBtn.setAttribute('aria-pressed', String(document.body.classList.contains('show-list'))); }
+listBtn.onclick = () => toggleList();
+const playIcon = document.getElementById('playIcon');
+function markPlay() {
+  playIcon.innerHTML = playing ? '<rect x="2" y="1" width="3.5" height="12" rx="1"/><rect x="8.5" y="1" width="3.5" height="12" rx="1"/>' : '<path d="M3 1.5v11l10-5.5z"/>';
+  document.getElementById('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+document.getElementById('play').onclick = () => { playing = !playing; if (playing && t >= tEnd) t = -0.3; markPlay(); };
+markPlay();
+const track = document.getElementById('track');
+function scrub(e) { const r = track.getBoundingClientRect(); t = -0.3 + Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (tEnd + 0.3); playing = false; markPlay(); }
+track.addEventListener('pointerdown', e => { scrub(e); track.setPointerCapture(e.pointerId); track.onpointermove = scrub; });
+track.addEventListener('pointerup', () => { track.onpointermove = null; });
+
+const ASPECTS = ['Fill', '16:9', '9:16', '1:1'];
+let aspect = store.get('aspect', 'Fill');
+const aspectBtn = document.getElementById('aspectBtn');
+function layout() {
+  const frame = document.getElementById('frame'), W = innerWidth, H = innerHeight;
+  let w = W, h = H;
+  if (aspect !== 'Fill') { const [a, b] = aspect.split(':').map(Number); const r = a / b; if (W / H > r) { h = H; w = H * r; } else { w = W; h = W / r; } }
+  frame.style.width = w + 'px'; frame.style.height = h + 'px';
+  frame.classList.toggle('boxed', aspect !== 'Fill');
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  aspectBtn.textContent = aspect;
+}
+aspectBtn.onclick = () => { aspect = ASPECTS[(ASPECTS.indexOf(aspect) + 1) % ASPECTS.length]; store.set('aspect', aspect); layout(); };
+let theme = store.get('theme', 'dark');
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  const light = theme === 'light';
+  scene.background = new THREE.Color(light ? 0xeeede9 : 0x111213);
+  grid.material.color.set(light ? 0x000000 : 0xffffff); grid.material.opacity = light ? 0.06 : 0.045;
+  floor.material.opacity = light ? 0.16 : 0.28;
+  pedMat.color.set(light ? 0xc9c7c1 : 0x3c3d40);
+  const ink = light ? 0x1a1a1a : 0xffffff;
+  predMat.color.set(ink); ringMat.color.set(ink);
+  ballMat.color.set(light ? 0x8fc21f : 0xb5dc3c); trailMat.color.copy(ballMat.color);
+  themeBtn.textContent = light ? 'Dark' : 'Light';
+}
+themeBtn.onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; store.set('theme', theme); applyTheme(); };
+document.getElementById('cleanBtn').onclick = () => document.body.classList.add('clean');
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const i = order.indexOf(cur);
+  if (e.key === ' ') { e.preventDefault(); document.getElementById('play').click(); }
+  else if (e.key === 'ArrowRight') select(order[(i + 1) % order.length]);
+  else if (e.key === 'ArrowLeft') select(order[(i - 1 + order.length) % order.length]);
+  else if (e.key === 'h' || e.key === 'H' || e.key === 'Escape') document.body.classList.toggle('clean', e.key === 'Escape' ? false : undefined);
+  else if (e.key === 'c' || e.key === 'C') document.body.classList.toggle('keep-caption');
+  else if (e.key === 't' || e.key === 'T') toggleList();
+  else if (e.key === 'a' || e.key === 'A') aspectBtn.click();
+  else if (e.key === 'r' || e.key === 'R') { t = -0.3; playing = true; markPlay(); }
+  else if (/^[1-6]$/.test(e.key)) setView(Object.keys(VIEWS)[+e.key - 1]);
+});
+addEventListener('resize', layout);
+
+// start
+const startId = new URLSearchParams(location.search).get('toss') || store.get('toss', null);
+select(tosses.find(x => x.id === +startId) || order[0]);
+applyTheme(); layout(); setView(viewName, true);
+let last = performance.now(), hold = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) {
+    if (t < tEnd) t = Math.min(tEnd, t + dt * speed);
+    else if ((hold += dt) > 1.2) { hold = 0; t = -0.3; }
+  }
+  if (anim && anim.k < 1) {
+    anim.k = Math.min(1, anim.k + dt / 0.7); const k = ease(anim.k), a = anim.from, b = anim.to;
+    applyPose({ eye: a.eye.clone().lerp(b.eye, k), at: a.at.clone().lerp(b.at, k), up: a.up.clone().lerp(b.up, k).normalize(), fov: a.fov + (b.fov - a.fov) * k });
+  }
+  update(); controls.update(); renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.replay = {
+  show(id, time) { select(tosses.find(x => x.id === id)); if (time != null) { t = time; playing = false; markPlay(); } },
+  view: setView, play() { playing = true; t = -0.3; markPlay(); },
+};
+</script>
+</body>
+</html>

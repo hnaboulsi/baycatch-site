@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BayCatch</title>
+<meta name="description" content="A UR7e robot arm that catches a thrown ball. EECS C106A final project, UC Berkeley, Fall 2026.">
+<meta property="og:title" content="BayCatch">
+<meta property="og:description" content="A UR7e robot arm that catches a thrown ball. Videos, results and the raw logs behind them.">
+<meta property="og:image" content="media/montage-poster.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%2397c93a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><span class="ball" aria-hidden="true"></span>BayCatch</a>
+    <div class="links">
+      <a href="#how">How it works</a>
+      <a href="#run">Uncut run</a>
+      <a href="#results">Results</a>
+      <a href="#data">Data</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="wrap hero">
+    <p class="eyebrow">EECS C106A · UC Berkeley · Fall 2026 · Group 37</p>
+    <h1>A robot arm that catches a&nbsp;thrown&nbsp;ball</h1>
+    <p class="lede">Two webcams track the ball, a gravity fit predicts where it will come down, and a UR7e moves a 3D-printed scoop under it, all in about half a second.</p>
+
+    <figure class="player" id="montage">
+      <video src="media/montage.mp4" poster="media/montage-poster.jpg" preload="none" playsinline></video>
+      <button class="play" aria-label="Play the highlight video">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <span>Watch · 2:06</span>
+      </button>
+    </figure>
+
+    <dl class="stats">
+      <div><dt>11 of 13</dt><dd>counted throws caught in our longest run (12/5)</dd></div>
+      <div><dt>56 of 107</dt><dd>marked throws caught on the final night</dd></div>
+      <div><dt>23 of 33</dt><dd>caught in the best block, once we corrected the aim</dd></div>
+      <div><dt>5.9 cm</dt><dd>median error of the predicted landing point (12/7)</dd></div>
+    </dl>
+  </header>
+
+  <section class="wrap" id="how">
+    <div class="head">
+      <h2>How it works</h2>
+      <p>Nothing on the arm sees the ball. Everything happens off the robot, in the time the ball is in the air.</p>
+    </div>
+
+    <ol class="steps">
+      <li>
+        <span class="n">1</span>
+        <h3>See</h3>
+        <p>Two webcams, one in front and one to the side, pick out the green ball by color at 60 fps. Each camera locates itself from an ArUco tag whose pose in the robot's frame was measured once, so the two views triangulate the ball directly in the arm's coordinates.</p>
+      </li>
+      <li>
+        <span class="n">2</span>
+        <h3>Predict</h3>
+        <p>After five points the catcher fits a parabola under gravity and solves for where the ball will drop to scoop height. Waiting for more points gives a better answer and less time to use it.</p>
+      </li>
+      <li>
+        <span class="n">3</span>
+        <h3>Catch</h3>
+        <p>Inverse kinematics finds joint angles that keep the scoop level at the predicted point, and the UR7e moves there in a single motion. Any move that needs more than 1&nbsp;rad at a joint is refused. After a catch the arm tips the ball into a bin.</p>
+      </li>
+    </ol>
+
+    <div class="budget" aria-label="Median time budget of a throw on 12/7">
+      <div class="budget-bar">
+        <span style="flex:0.21" class="seg see"></span>
+        <span style="flex:0.11" class="seg think"></span>
+        <span style="flex:0.32" class="seg move"></span>
+      </div>
+      <div class="budget-key">
+        <div style="flex:0.21"><b>0.21 s</b>collect five points</div>
+        <div style="flex:0.11"><b>0.11 s</b>solve and start</div>
+        <div style="flex:0.32"><b>0.32 s</b>move the arm</div>
+      </div>
+      <p class="note">Medians over the 35 throws on 12/7 that have joint logs. The ball usually takes 0.5–0.8 s from first sighting to scoop height.</p>
+    </div>
+
+    <div class="split">
+      <figure class="dark-media">
+        <video src="media/prediction.mp4" muted loop playsinline preload="none" data-autoplay aria-label="Animation of the gravity fit converging as camera points arrive"></video>
+      </figure>
+      <div>
+        <h3>Five points was the trade-off</h3>
+        <p>We replayed every 12/7 throw with the fit cut off after <i>k</i> points. Waiting longer roughly halves the error but eats a third of the time the arm has left.</p>
+        <table class="mini">
+          <thead><tr><th>Points</th><th>Median error</th><th>Within 5 cm</th><th>Time left</th></tr></thead>
+          <tbody>
+            <tr><td>3</td><td>8.9 cm</td><td>23%</td><td>0.49 s</td></tr>
+            <tr class="on"><td>5</td><td>6.5 cm</td><td>44%</td><td>0.44 s</td></tr>
+            <tr><td>8</td><td>4.0 cm</td><td>61%</td><td>0.36 s</td></tr>
+            <tr><td>12</td><td>2.9 cm</td><td>84%</td><td>0.30 s</td></tr>
+          </tbody>
+        </table>
+        <p class="note">81 throws from 12/7 (75–79 for 8 and 12 points). The scoop's rim is 17 cm across, which leaves about 5 cm of error before the ball misses it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="run">
+    <div class="head">
+      <h2>Thirteen throws, uncut, next to the log</h2>
+      <p>Tosses 142–155 from the night of 12/5. The video is only sped up between throws, never during one. Beside it are the same rows from <code>trials-live-newpose-1205.csv</code>, the file the catcher wrote as it ran. The highlighted row follows the video; click a row to jump to that throw.</p>
+    </div>
+
+    <div class="run">
+      <figure class="player run-video">
+        <video id="runVideo" src="media/run.mp4" poster="media/run-poster.jpg" muted playsinline preload="metadata" controls></video>
+      </figure>
+      <div class="log" role="region" aria-label="Trial log rows 142 to 155" tabindex="0">
+        <table id="runLog">
+          <thead><tr><th>Toss</th><th>Time</th><th title="Predicted landing in the robot frame">Landing x, y</th><th title="Time left when the arm was told to move">Left</th><th title="Planned move duration">Move</th><th>Mark</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="note legend">
+      <span><i class="dot y"></i>y caught</span>
+      <span><i class="dot b"></i>b bounced out</span>
+      <span><i class="dot n"></i>n missed</span>
+      <span><i class="dot m"></i>m bad throw, not counted</span>
+    </p>
+  </section>
+
+  <section class="wrap" id="replay">
+    <div class="head">
+      <h2>Replayed from the robot's own logs</h2>
+      <p>The arm is drawn from its joint angles, logged at 50 Hz and run through the UR7e's kinematics. The ball is where the two cameras triangulated it. The dashed arc is what the catcher predicted from its first five points, and the ring is where it aimed the scoop.</p>
+    </div>
+    <div class="frame">
+      <iframe src="replay.html?toss=149" title="3D replay of logged throws" loading="lazy"></iframe>
+    </div>
+    <a class="button" href="replay.html" target="_blank" rel="noopener">Open the replay full screen</a>
+  </section>
+
+  <section class="wrap" id="where">
+    <div class="head row">
+      <div>
+        <h2>Where it catches</h2>
+        <p id="heatText">Every counted throw from one night, placed where it landed and colored by its mark. The arm then repeats its furthest catches at the speed it actually moved.</p>
+      </div>
+      <div class="seg-control" role="tablist" aria-label="Night">
+        <button role="tab" aria-selected="false" data-set="dec5">12/5</button>
+        <button role="tab" aria-selected="true" data-set="dec7">12/7</button>
+      </div>
+    </div>
+    <figure class="dark-media wide">
+      <video id="heatVideo" src="media/heatmap-dec7.mp4" muted loop playsinline preload="none" data-autoplay aria-label="Landing points by outcome on the selected night"></video>
+    </figure>
+    <p class="note" id="heatNote">12/7: the 65 throws made at 85–90% arm speed, 62% caught.</p>
+  </section>
+
+  <section class="wrap" id="results">
+    <div class="head">
+      <h2>From zero to half</h2>
+      <p>Every live session, counted from the trial logs. The first night caught nothing. One night in the middle caught nothing because the cameras' idea of where the robot was had drifted by 8 cm. Bounce-outs, where the ball lands in the scoop and hops out, never went away.</p>
+    </div>
+    <div class="chart" id="sessions"></div>
+    <p class="note legend">
+      <span><i class="dot y"></i>caught</span>
+      <span><i class="dot b"></i>bounced out</span>
+      <span><i class="dot n"></i>missed</span>
+      <span>Bad throws and unmarked moves are left out.</span>
+    </p>
+
+    <h3 class="sub">The final night, block by block</h3>
+    <div class="chart" id="blocks"></div>
+  </section>
+
+  <section class="wrap" id="limits">
+    <div class="head">
+      <h2>What held it back</h2>
+    </div>
+    <div class="findings">
+      <div><b>7.9 cm</b><h3>Calibration</h3><p>Early on 12/5 the tag's pose was 7.9 cm off, so every prediction was off by the same amount: no catches in 31 throws. Re-measuring the tag fixed it. Later we checked it with a ball resting in the scoop, since the arm knows exactly where the scoop is.</p></div>
+      <div><b>1 in 6</b><h3>Bounce-outs</h3><p>The arm got there, the ball landed in the scoop and hopped out: 17 of 106 marked throws on 12/5 and 18 of 107 on 12/7.</p></div>
+      <div><b>19 of 33</b><h3>Arriving late</h3><p>Most misses on 12/7 came when the arm reached the right spot after the ball did. The time goes into collecting points and moving, not computing: inverse kinematics took a median of 25 ms.</p></div>
+      <div><b>+4 cm</b><h3>A steady bias</h3><p>The fit landed about 4 cm long in x on every night we checked. Shifting the aim by that average put 65% of throws within 5 cm of the scoop center, up from 48%.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="data">
+    <div class="head">
+      <h2>Where the numbers come from</h2>
+      <p>Every throw the catcher sees writes one row to a CSV on the lab computer: the time, the predicted landing point, the time left, how long inverse kinematics took and how long the move was planned to take. While we threw, one of us pressed a key after each throw to mark it. The logs went into our team's Git repository during or after each session. Every number and chart on this page is computed from these files, and you can download them below.</p>
+    </div>
+
+    <div class="logs-wrap">
+      <table class="logs" id="logs">
+        <thead><tr><th>Session</th><th>Rows</th><th>First – last row</th><th>Committed</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3>Measured</h3>
+        <ul>
+          <li>Ball positions, triangulated from both cameras as the catcher saw them</li>
+          <li>Arm pose, from joint angles logged on <code>/joint_states</code></li>
+          <li>Predicted landing, planned timing and IK time, from the trial logs</li>
+          <li>Outcome, from a key press per throw during the session</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Estimated</h3>
+        <ul>
+          <li>"Actual" landing points: a gravity fit to every free-flight point, not a physical measurement</li>
+          <li>Arm motion for throws without a joint log, rebuilt from the planned move</li>
+          <li>The floor, pedestal and table in the replays, drawn for context</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <div>
+    <p class="brand"><span class="ball" aria-hidden="true"></span>BayCatch</p>
+    <p>Hassan Naboulsi, Mackenzie Chan, Iffat Thasina, Chuhan Wang, Jonathan Garcia Garcia</p>
+  </div>
+  <p>EECS C106A, UC Berkeley, Fall 2026. Built on a UR7e in Cory 105.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
