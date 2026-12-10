@@ -1,0 +1,21 @@
+.vercelignore
+  s_e1f39c25c4cc3f::t_8cb0654af67866 1-2
+.gitignore
+  s_e1f39c25c4cc3f::t_8cb0654af67866 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "158df524301a6c536cac5f77ae441d925c582582",
+  "prompts": {},
+  "sessions": {
+    "s_e1f39c25c4cc3f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "55dd3495-6487-4bf7-9ee4-5ad4d62449b3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "hnaboulsi <hassannaboulsi@gmail.com>"
+    }
+  }
+}
