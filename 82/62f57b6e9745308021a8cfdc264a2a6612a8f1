@@ -1,0 +1,45 @@
+style.css
+  s_e1f39c25c4cc3f::t_659400e7a4f1d4 1-195
+data/logs/trials-live-baymax-1206.csv
+  s_e1f39c25c4cc3f::t_c278e9ddef9182 1-10
+app.js
+  s_e1f39c25c4cc3f::t_b2c3346a149e3c 1-137
+data/logs/trials-live-baymax-1207.csv
+  s_e1f39c25c4cc3f::t_c278e9ddef9182 1-191
+data/logs/trials-live-1203.csv
+  s_e1f39c25c4cc3f::t_c278e9ddef9182 1-66
+index.html
+  s_e1f39c25c4cc3f::t_c278e9ddef9182 48-49,188-189
+  s_e1f39c25c4cc3f::t_4404351101a1aa 46
+  s_e1f39c25c4cc3f::t_b0546dc3258666 1-45,47,50-187,190-239
+data/logs/trials-live-final.csv
+  s_e1f39c25c4cc3f::t_c278e9ddef9182 1-71
+data/logs/trials-live-baymax-1205.csv
+  s_e1f39c25c4cc3f::t_c278e9ddef9182 1-60
+data/logs/trials-live-baymax-1204.csv
+  s_e1f39c25c4cc3f::t_c278e9ddef9182 1-86
+data/replay.js
+  s_e1f39c25c4cc3f::t_c278e9ddef9182 1
+data/logs/trials-live-baymax-1205-early.csv
+  s_e1f39c25c4cc3f::t_c278e9ddef9182 1-32
+data/logs/trials-live-newpose-1205.csv
+  s_e1f39c25c4cc3f::t_c278e9ddef9182 1-201
+replay.html
+  s_e1f39c25c4cc3f::t_c278e9ddef9182 1-537
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8262f57b6e9745308021a8cfdc264a2a6612a8f1",
+  "prompts": {},
+  "sessions": {
+    "s_e1f39c25c4cc3f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "55dd3495-6487-4bf7-9ee4-5ad4d62449b3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "hnaboulsi <hassannaboulsi@gmail.com>"
+    }
+  }
+}
