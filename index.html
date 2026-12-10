@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -31,7 +31,7 @@
 <main id="top">
   <header class="wrap hero">
     <p class="eyebrow">EECS C106A · UC Berkeley · Fall 2026 · Group 37</p>
-    <h1>A robot arm that catches a&nbsp;thrown&nbsp;ball</h1>
+    <h1>A robot arm that catches a thrown ball</h1>
     <p class="lede">Two webcams track the ball, a gravity fit predicts where it will come down, and a UR7e moves a 3D-printed scoop under it, all in about half a second.</p>
 
     <figure class="player" id="montage">
@@ -76,14 +76,14 @@
 
     <div class="budget" aria-label="Median time budget of a throw on 12/7">
       <div class="budget-bar">
-        <span style="flex:0.21" class="seg see"></span>
-        <span style="flex:0.11" class="seg think"></span>
-        <span style="flex:0.32" class="seg move"></span>
+        <span style="flex:21" class="seg see"></span>
+        <span style="flex:11" class="seg think"></span>
+        <span style="flex:32" class="seg move"></span>
       </div>
       <div class="budget-key">
-        <div style="flex:0.21"><b>0.21 s</b>collect five points</div>
-        <div style="flex:0.11"><b>0.11 s</b>solve and start</div>
-        <div style="flex:0.32"><b>0.32 s</b>move the arm</div>
+        <div style="flex:21"><b>0.21 s</b>collect five points</div>
+        <div style="flex:11"><b>0.11 s</b>solve and start</div>
+        <div style="flex:32"><b>0.32 s</b>move the arm</div>
       </div>
       <p class="note">Medians over the 35 throws on 12/7 that have joint logs. The ball usually takes 0.5–0.8 s from first sighting to scoop height.</p>
     </div>
@@ -194,7 +194,7 @@
   <section class="wrap" id="data">
     <div class="head">
       <h2>Where the numbers come from</h2>
-      <p>Every throw the catcher sees writes one row to a CSV on the lab computer: the time, the predicted landing point, the time left, how long inverse kinematics took and how long the move was planned to take. While we threw, one of us pressed a key after each throw to mark it. The logs went into our team's Git repository during or after each session. Every number and chart on this page is computed from these files, and you can download them below.</p>
+      <p>Every throw the catcher sees writes one row to a CSV on the lab computer: the time, the predicted landing point, the time left, how long inverse kinematics took and how long the move was planned to take. While we threw, one of us pressed a key after each throw to mark it. The logs went into our team's Git repository during or after each session. The numbers and charts on this page come from these files, together with the camera detection logs and joint logs recorded alongside them. The trial logs are below.</p>
     </div>
 
     <div class="logs-wrap">
@@ -234,6 +234,6 @@
   <p>EECS C106A, UC Berkeley, Fall 2026. Built on a UR7e in Cory 105.</p>
 </footer>
 
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

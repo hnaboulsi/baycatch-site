@@ -38,7 +38,7 @@ p { margin: 0; color: var(--ink-2); }
 
 .hero { padding-top: 88px; }
 .eyebrow { font: 13px var(--mono); color: var(--ink-3); margin-bottom: 18px; }
-h1 { font-size: clamp(40px, 6.2vw, 68px); line-height: 1.02; letter-spacing: -0.035em; max-width: 13em; }
+h1 { font-size: clamp(40px, 6.2vw, 68px); line-height: 1.02; letter-spacing: -0.035em; max-width: 13em; text-wrap: balance; }
 .lede { font-size: 20px; line-height: 1.5; margin-top: 22px; max-width: 34em; }
 
 .player { position: relative; margin: 48px 0 0; border-radius: 14px; overflow: hidden; background: var(--night); aspect-ratio: 16 / 9; }
@@ -54,7 +54,7 @@ h1 { font-size: clamp(40px, 6.2vw, 68px); line-height: 1.02; letter-spacing: -0.
 .stats dt { font-size: 32px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stats dd { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-3); }
 
-section { padding-top: 128px; }
+section.wrap { margin-top: 128px; }
 .head { max-width: 720px; margin-bottom: 40px; }
 .head.row { max-width: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
 .head.row > div:first-child { max-width: 720px; }
@@ -124,7 +124,7 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 .seg-control button[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04); }
 
 .chart { display: grid; gap: 2px; }
-.bar-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) 88px; align-items: center; gap: 20px; min-height: 46px; border-bottom: 1px solid var(--line); }
+.bar-row { display: grid; grid-template-columns: 220px minmax(0, 1fr) 132px; align-items: center; gap: 20px; min-height: 46px; border-bottom: 1px solid var(--line); }
 .bar-label b { display: block; font-weight: 500; font-size: 15px; color: var(--ink); }
 .bar-label span { display: block; font-size: 13px; color: var(--ink-3); line-height: 1.35; }
 .bar-track { display: flex; gap: 2px; height: 18px; }
@@ -174,9 +174,9 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
   .head.row { flex-direction: column; align-items: flex-start; }
   .findings { grid-template-columns: 1fr; }
   .findings > div, .findings > div:nth-child(even) { padding: 28px 0; border-left: 0; }
-  .bar-row { grid-template-columns: 1fr 72px; }
+  .bar-row { grid-template-columns: 1fr 120px; }
   .bar-label { grid-column: 1 / -1; }
-  section { padding-top: 96px; }
+  section.wrap { margin-top: 96px; }
   .foot { flex-direction: column; align-items: flex-start; }
 }
 
