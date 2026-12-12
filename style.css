@@ -90,6 +90,7 @@ details[open] summary{margin-bottom:10px}
 .stats b{display:block;margin-bottom:3px;font-size:28px;line-height:1.15;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .stats+p,.run+p{margin-top:20px}
 figure+p,figure+h3{margin-top:28px}
-#run .stats{grid-template-columns:repeat(3,1fr)}
+#run .stats,#changes .stats{grid-template-columns:repeat(3,1fr)}
+.angles video{aspect-ratio:1448/540}
 .single{max-width:300px;margin-inline:auto;text-align:center}
 @media(max-width:520px){.stats b{font-size:24px}}
