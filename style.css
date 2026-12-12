@@ -89,5 +89,6 @@ details[open] summary{margin-bottom:10px}
 .stats p{margin:0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;line-height:1.35;color:var(--ink-2)}
 .stats b{display:block;margin-bottom:3px;font-size:28px;line-height:1.15;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .stats+p,.run+p{margin-top:20px}
+#run .stats{grid-template-columns:repeat(3,1fr)}
 .single{max-width:300px;margin-inline:auto;text-align:center}
 @media(max-width:520px){.stats b{font-size:24px}}
