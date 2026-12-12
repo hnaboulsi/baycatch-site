@@ -7,8 +7,8 @@
 <meta name="description" content="Team 37 built a ball-catching UR7e in Cory 105 at UC Berkeley. Watch the throws alongside their logs and replay the joint motion in 3D.">
 <meta property="og:image" content="media/lab167.jpg">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=9">
-<script defer src="app.js?v=9"></script>
+<link rel="stylesheet" href="style.css?v=10">
+<script defer src="app.js?v=10"></script>
 </head>
 <body id="top">
 <main>
@@ -58,6 +58,7 @@
 </figure>
 <p>We reprinted the marker several times. The nicest print gave us trouble because it reflected the overhead lights. We also had to keep checking the marker’s position relative to the robot. We think we bumped the setup while retrieving balls. One night that measurement was off by 7.9 cm, more than the clearance inside the scoop, and we didn’t catch a single ball.</p>
 <p>The next night the RealSense came loose from its mount. We put the ball in the scoop and compared where the webcams saw it with where we knew the scoop was from the robot’s joint angles. The two positions were about 8 cm apart. We used that difference to correct the saved marker position and repeated the check.</p>
+<p>Our webcams sat on light tripods about 3 m from the scoop, and they moved more easily than we expected. Each camera worked out where it was once, from the marker, and every 3D point after that assumed it hadn’t moved. From 3 m away, tilting a camera by 1° shifts its line of sight about 5 cm at the scoop, which is about all the room the ball had. Bumping a tripod leg while picking up a ball could do that, and so could stepping on the floor right next to one. A camera bolted to a rigid mount wouldn’t have this problem, but we didn’t have one, so we spent more time calibrating than on anything else.</p>
 <h3 id="geometry">Triangulation</h3>
 <p>From one camera, we can tell which direction the ball is in, but we don’t know how far away it is. Every point along a ray from the lens projects to the same pixel. The second camera gives us another line of sight. Where the two lines meet gives us the ball’s position relative to the base of the arm.</p>
 <p>The webcams didn’t take frames at exactly the same time. We corrected for lens distortion, then used the two neighboring frames from one camera to interpolate the ball’s pixel coordinates at the time of the other camera’s frame.</p>
@@ -136,7 +137,7 @@
 </div>
 <p>We counted a catch whenever the ball landed in the scoop, even if it bounced back out. We wanted to know how often the cameras and the arm could get the scoop under the ball in time. That’s what the 70% measures. Whether the ball stayed in also depended on the shape of the scoop and where the ball hit it. From 1:52 to 2:07 am, 23 of 33 (70%) stayed in.</p>
 <p class="note">We counted throws through #174 where the arm moved and we recorded an outcome, including cases where the arm failed to return. We excluded bad throws and three misses while the scoop was tilted toward the thrower (#24–30).</p>
-<p>In the uncut run below, from the night we switched to the second ready pose, we caught 12 of 13 and 11 stayed in. Over that whole session, 69 of 106 (65%) landed in the scoop and 52 of 106 (49%) stayed in.</p>
+<p>For full transparency, we included our longest stretch below without cutting out any throws. We only sped up the time between them. It’s from the night we switched to the second ready pose, when the calibration held up the whole way through. We caught 12 of 13, and 11 stayed in. Over that whole session, 69 of 106 (65%) landed in the scoop and 52 of 106 (49%) stayed in.</p>
 <div class="run">
 <div>
 <video id="runVideo" src="media/run.mp4?v=2" poster="media/run-poster.jpg" muted playsinline preload="metadata" controls aria-label="Uncut sequence of tosses 142 through 155"></video>
