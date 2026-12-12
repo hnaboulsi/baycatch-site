@@ -7,8 +7,8 @@
 <meta name="description" content="Team 37 built a ball-catching UR7e in Cory 105 at UC Berkeley. Watch the throws alongside their logs and replay the joint motion in 3D.">
 <meta property="og:image" content="media/lab167.jpg">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=10">
-<script defer src="app.js?v=10"></script>
+<link rel="stylesheet" href="style.css?v=11">
+<script defer src="app.js?v=11"></script>
 </head>
 <body id="top">
 <main>
@@ -48,7 +48,6 @@
 <img src="media/green_mask.jpg" alt="Binary mask isolating the ball">
 <figcaption>The camera image and the color mask we used to isolate the ball.</figcaption>
 </figure>
-<p>One of the C922s we were given would sometimes disconnect or drop to 1–15 fps while the other kept running near 60. At 2 fps we could go half a second between frames. That’s most of a throw, and we needed both views to get even one 3D point. We lost hours fiddling with its cable, plugging and unplugging it and hoping it would stay stable.</p>
 <h3>Camera calibration</h3>
 <p>We needed both cameras to tell us where the ball was relative to the base of the arm. We taped a 35 cm marker to the pillar and used the RealSense on the robot’s wrist to measure where the marker was. Each webcam could then work out its own position and orientation from the four corners of that same square.</p>
 <figure class="photos setup">
@@ -56,9 +55,7 @@
 <img src="media/realsense.jpg" loading="lazy" alt="RealSense camera on the wrist of the UR7e">
 <figcaption>The marker and wrist camera. We called it an AprilTag in our slides. The code used ArUco ID 0 from the 5×5 dictionary (DICT_5X5_50).</figcaption>
 </figure>
-<p>We reprinted the marker several times, since the nicest print reflected the overhead lights. One night the marker’s saved position was off by 7.9 cm, we think from bumping the setup while retrieving balls, and we didn’t catch a single ball.</p>
-<p>The next night the RealSense came loose. Instead, we put the ball in the scoop and compared where the webcams saw it with where the joint angles said the scoop was. They were about 8 cm apart, so we moved the saved marker position by that much.</p>
-<p>Our webcams were on light tripods about 3 m from the scoop. From that far, a camera tilting by just 1° shifts where it sees the ball by about 5 cm, which is about how much room the ball had in the scoop. Bumping a tripod leg, or even stepping on the floor next to one, could do that. We ended up spending more time recalibrating the cameras than on anything else. We don’t think this would be a problem with the cameras on a rigid mount. When they stayed put, 70% of throws landed in the scoop, and that’s before the timing changes in <a href="#future">Future work</a>.</p>
+<p>Keeping this calibration accurate turned out to be the hardest part of the project. We go into why in <a href="#changes">What went wrong</a>.</p>
 <h3 id="geometry">Triangulation</h3>
 <p>From one camera, we can tell which direction the ball is in, but we don’t know how far away it is. Every point along a ray from the lens projects to the same pixel. The second camera gives us another line of sight. Where the two lines meet gives us the ball’s position relative to the base of the arm.</p>
 <p>The webcams didn’t take frames at exactly the same time. We corrected for lens distortion, then used the two neighboring frames from one camera to interpolate the ball’s pixel coordinates at the time of the other camera’s frame.</p>
@@ -102,8 +99,14 @@
 </figure>
 </section>
 <section id="changes">
-<h2>What we changed in the lab</h2>
+<h2>What went wrong and what we changed</h2>
 <p>On our first night of live throws, we threw the ball 70 times. The arm moved 12 times and caught nothing. We were waiting for ten 3D points before making a prediction, and both cameras could see the ball together for only about 29% of its flight. We moved the tripods to get more overlap and eventually cut the tracker down to five points.</p>
+<h3>A camera that kept dropping out</h3>
+<p>One of the C922s we were given would sometimes disconnect or drop to 1–15 fps while the other kept running near 60. At 2 fps we could go half a second between frames. That’s most of a throw, and we needed both views to get even one 3D point. We lost hours fiddling with its cable, plugging and unplugging it and hoping it would stay stable.</p>
+<h3>Keeping the cameras calibrated</h3>
+<p>We reprinted the marker several times, since the nicest print reflected the overhead lights. One night the marker’s saved position was off by 7.9 cm, we think from bumping the setup while retrieving balls, and we didn’t catch a single ball.</p>
+<p>The next night the RealSense came loose. Instead, we put the ball in the scoop and compared where the webcams saw it with where the joint angles said the scoop was. They were about 8 cm apart, so we moved the saved marker position by that much.</p>
+<p>Our webcams were on light tripods about 3 m from the scoop. From that far, a camera tilting by just 1° shifts where it sees the ball by about 5 cm, which is about how much room the ball had in the scoop. Bumping a tripod leg, or even stepping on the floor next to one, could do that. We ended up spending more time recalibrating the cameras than on anything else. We don’t think this would be a problem with the cameras on a rigid mount. When they stayed put, 70% of throws landed in the scoop, and that’s before the timing changes in <a href="#future">Future work</a>.</p>
 <h3>Where the scoop waits</h3>
 <p>We started with the scoop tucked in next to the pedestal. With a wall and a cabinet behind the robot, we rarely threw that far back. We wanted to give the arm the best chance at the throws that fell short, closer to us. For the second ready pose we moved the scoop forward and left so the arm had less distance to cover on those throws.</p>
 <figure class="photos setup">
