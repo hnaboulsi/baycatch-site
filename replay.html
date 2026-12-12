@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baymax Replay</title>
+<title>BayCatch Replay</title>
 <style>
   :root {
     --bg: #111213;
     --ink: #ecebe8;
     --ink-2: #a4a39d;
-    --ink-3: #6f6e69;
+    --ink-3: #999e9b;
     --line: rgba(255,255,255,0.09);
     --panel: rgba(22,23,24,0.72);
     --accent: #b5dc3c;
@@ -96,14 +96,21 @@
   }
   @media (max-width: 720px) {
     #legend, #note, #keys, #clock small { display: none; }
-    #caption { max-width: 62%; }
+    #caption { max-width: 62%; } #caption .s {font-size:11px} #views {flex-wrap:wrap;justify-content:center}
     #top { top: auto; bottom: 86px; flex-wrap: wrap; justify-content: center; width: calc(100% - 32px); }
     #caption { left: 16px; top: 16px; } #clock { right: 16px; top: 16px; }
     #bar { grid-template-columns: auto 1fr; } #bar .speed { display: none; }
   }
+  .embedded #aspectBtn,.embedded #themeBtn,.embedded #cleanBtn,.embedded #note,.embedded #legend,.embedded #clock small {display:none}
+  .embedded #top,.embedded #bar,.embedded button {border-radius:2px}
+  .embedded #top {top:auto;bottom:90px;width:max-content;max-width:96%}
+  .embedded #views button:nth-child(n+5) {display:none}
+  .embedded #list {bottom:144px}
+  @media(max-width:420px){.embedded #top button{padding:5px;font-size:11px}.embedded #top{gap:2px}.embedded #top .sep{display:none}}
 </style>
 </head>
 <body>
+<script>if(window.self !== window.top) document.body.classList.add("embedded");</script>
 <div id="stage"><div id="frame"><canvas id="c"></canvas>
   <div id="caption" class="ui"><div class="t" id="title"></div><div class="s" id="sub"></div></div>
   <div id="clock" class="ui"><span id="time">0.00 s</span><small>since tracking started</small></div>
@@ -139,19 +146,19 @@
 <script src="data/replay.js"></script>
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  "three": "./vendor/three.module.min.js",
+  "three/addons/": "./vendor/" } }
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
+import { mergeVertices } from 'three/addons/BufferGeometryUtils.js';
 
 const D = window.REPLAY, S = D.scene;
 const G = 9.81;
 const COLORS = { caught: '#2fb27a', bounced: '#e0a22a', missed: '#e2574c', unmarked: '#8d8c86', rejected: '#8d8c86', bad_throw: '#8d8c86' };
-const WORDS = { caught: 'Caught', bounced: 'Bounced out', missed: 'Missed', unmarked: 'Not marked', rejected: 'Arm did not move', bad_throw: 'Bad throw (excluded)' };
+const WORDS = { caught: 'Stayed in', bounced: 'Bounced out', missed: 'Missed', unmarked: 'Not marked', rejected: 'Arm did not move', bad_throw: 'Bad throw (excluded)' };
 const store = { get(k, d) { try { const v = localStorage.getItem('baymax.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
                 set(k, v) { try { localStorage.setItem('baymax.' + k, JSON.stringify(v)); } catch {} } };
 
@@ -169,6 +176,11 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 const camera = new THREE.PerspectiveCamera(35, 1, 0.02, 60);
 const controls = new OrbitControls(camera, canvas);
+if (window.self !== window.top) {
+  // Leave vertical gestures to the project page. Full-screen replay keeps zoom.
+  controls.enableZoom = false;
+  canvas.style.touchAction = 'pan-y pinch-zoom';
+}
 controls.enableDamping = true; controls.dampingFactor = 0.08;
 
 const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -297,7 +309,7 @@ scene.add(shadowDisc);
 // ---- state ----
 const tosses = D.tosses;
 const order = [...D.featured.map(id => tosses.find(t => t.id === id)), ...tosses.filter(t => !t.label)];
-let cur = null, t = -0.4, tEnd = 2, playing = true, speed = store.get('speed', 0.5);
+let cur = null, t = -0.4, tEnd = 2, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, speed = store.get('speed', 0.5);
 
 function pathAt(f, tt) {
   const s = tt - f.t0;
@@ -409,7 +421,7 @@ const VIEWS = {
 let viewName = store.get('view', 'Thrower'), anim = null;
 function viewPose(name) {
   const v = VIEWS[name];
-  if (!v.cam) return { eye: new THREE.Vector3(...v.eye), at: new THREE.Vector3(...v.at), up: new THREE.Vector3(0, 0, 1), fov: 35 };
+  if (!v.cam) return { eye: new THREE.Vector3(...v.eye), at: new THREE.Vector3(...v.at), up: new THREE.Vector3(0, 0, 1), fov: innerWidth < 720 ? 52 : 39 };
   const c = S.cameras[cur.commit === '30d4c01' ? '30d4c01' : '0bd89d7'][v.cam], R = c.R;
   const fwd = new THREE.Vector3(R[0][2], R[1][2], R[2][2]), up = new THREE.Vector3(-R[0][1], -R[1][1], -R[2][1]);
   const eye = new THREE.Vector3(...c.center);
