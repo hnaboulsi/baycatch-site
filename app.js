@@ -1,7 +1,6 @@
 const OUTCOME_AT = [1.73, 4.47, 6.87, 9.43, 11.93, 14.5, 17.9, 21.3, 23.73, 26.33, 28.5, 31.47, 34.2, 36.37];
 const HOLD = 0.8;
 const LOGS = [
-  ["11/29", "trials-live-final.csv", 70, "23:14 – 23:42", "9304200", "Nov 30, 01:33", "Setup problems. The tracker waited for 10 points, and nothing was caught."],
   ["12/3", "trials-live-1203.csv", 65, "20:37 – 20:58", "7d0db96", "Dec 3, 22:31", "Logging bug. Our first catches, but results sometimes landed on the wrong row."],
   ["12/4", "trials-live-baymax-1204.csv", 85, "23:23 – 23:41", "99985c6", "Dec 5, 16:44", "Real throws with the first ready pose. Some landing spots were out of the arm’s reach."],
   ["12/5, early", "trials-live-newpose-1205.csv", 200, "00:15 – 01:45", "0aa4371", "Dec 5, 16:08", "Good tracking. Second ready pose and the uncut run."],
@@ -48,7 +47,7 @@ function syncRun() {
 }
 
 async function loadRun() {
-  const response = await fetch('data/logs/' + LOGS[3][1]);
+  const response = await fetch('data/logs/trials-live-newpose-1205.csv');
   if (!response.ok) throw Error(response.status);
   // This logger writes plain numeric fields, ISO timestamps and single-word marks.
   const rows = (await response.text()).trim().split(/\r?\n/).slice(1)
