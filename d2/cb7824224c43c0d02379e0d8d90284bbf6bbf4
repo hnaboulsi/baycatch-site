@@ -1,0 +1,37 @@
+.vercelignore
+  s_e6ee4942c56d07::t_e329d8acdc09ca 3-4
+app.js
+  s_e6ee4942c56d07::t_1a60f342e455f7 13-84
+index.html
+  s_e6ee4942c56d07::t_ef51e689f96975 5-11,13-156
+replay.html
+  s_e6ee4942c56d07::t_1cf272ca177a37 6,12,99,104-109,113,149-150,154-156,161,179-183,312,424
+style.css
+  s_e6ee4942c56d07::t_8b19a81287be59 1-57,59-72,74-90
+vendor/BufferGeometryUtils.js
+  s_e6ee4942c56d07::t_26fa9236e7fccb 1-1375
+vendor/OrbitControls.js
+  s_e6ee4942c56d07::t_077a4df43d5838 1-1417
+vendor/RoomEnvironment.js
+  s_e6ee4942c56d07::t_58b2fef9756822 1-148
+vendor/three-license.txt
+  s_e6ee4942c56d07::t_91add1201b270f 1-21
+vendor/three.module.min.js
+  s_e6ee4942c56d07::t_5ed0cff2b40333 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d2cb7824224c43c0d02379e0d8d90284bbf6bbf4",
+  "prompts": {},
+  "sessions": {
+    "s_e6ee4942c56d07": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26805-14b8-76f0-9e60-35e6c5e536a6",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "hnaboulsi <hassannaboulsi@gmail.com>"
+    }
+  }
+}
