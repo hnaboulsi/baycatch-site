@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trial log | BayCatch</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=8">
+<style>
+main{width:min(1180px,94%)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+h1{font-size:22px;margin:14px 0 4px;word-break:break-all}
+.sheet{margin-top:14px;max-height:calc(100vh - 190px);overflow:auto;border-top:1px solid var(--line)}
+.sheet th{position:sticky;top:0;font-weight:600}
+.sheet td,.sheet th{padding:5px 10px 5px 0}
+.sheet tbody tr:hover{background:var(--hover)}
+.sheet td.num{text-align:right}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="./#data">← BayCatch trial logs</a><a id="dl" download>Download CSV ↓</a></div>
+<h1 id="name">Trial log</h1>
+<p class="note" id="info"></p>
+<div class="sheet"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+</main>
+<script>
+const file = new URLSearchParams(location.search).get('f') || '';
+const info = document.getElementById('info');
+if (!/^[\w.-]+\.csv$/.test(file)) {
+  info.textContent = 'No log selected.';
+} else {
+  const url = 'data/logs/' + file;
+  document.title = file + ' | BayCatch';
+  document.getElementById('name').textContent = file;
+  document.getElementById('dl').href = url;
+  fetch(url).then(r => { if (!r.ok) throw Error(r.status); return r.text(); }).then(text => {
+    const [head, ...rows] = text.trim().split(/\r?\n/).map(line => line.split(','));
+    const tr = document.querySelector('#sheet thead').insertRow();
+    for (const h of head) tr.append(Object.assign(document.createElement('th'), { textContent: h }));
+    const body = document.querySelector('#sheet tbody');
+    for (const row of rows) {
+      const r = body.insertRow();
+      for (const v of row) {
+        const c = r.insertCell();
+        const n = v !== '' && !isNaN(v);
+        c.textContent = n && v.includes('.') ? (+v).toFixed(3) : v;
+        if (n) { c.className = 'num'; c.title = v; }
+      }
+    }
+    info.textContent = `${rows.length} rows. Decimals are rounded to 3 places here; hover a number or download the CSV for full precision. caught: y stayed in, b bounced out, n missed, m excluded, blank not recorded.`;
+  }).catch(() => { info.textContent = 'Could not load this log. Try the download link.'; });
+}
+</script>
+</body>
+</html>

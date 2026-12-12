@@ -28,7 +28,7 @@ film.onended = () => {
 };
 
 document.querySelector('#logs tbody').innerHTML = LOGS.map(([date,file,count,time,hash,when]) =>
-  `<tr><td>${date}</td><td>${count}</td><td>${time}</td><td title="${when}">${hash}</td><td><a download href="data/logs/${file}"><span>${file}</span><b>CSV</b> ↓</a></td></tr>`
+  `<tr><td>${date}</td><td>${count}</td><td>${time}</td><td title="${when}">${hash}</td><td><a href="log.html?f=${file}"><span>${file}</span><b>View</b></a> <a download href="data/logs/${file}" aria-label="Download ${file}">↓</a></td></tr>`
 ).join('');
 
 const video = document.querySelector('#runVideo');
