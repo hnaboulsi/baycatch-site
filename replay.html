@@ -37,12 +37,14 @@
   .ui { transition: opacity .25s; }
   body.clean .ui { opacity: 0; pointer-events: none; }
 
-  #caption { position: absolute; left: 28px; top: 24px; pointer-events: none; }
+  #caption, #clock { background: var(--panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  #caption { position: absolute; left: 20px; top: 20px; pointer-events: none; }
   #caption .t { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
   #caption .s { color: var(--ink-2); margin-top: 2px; font-size: 13px; }
   #caption .chip { display: inline-flex; align-items: center; gap: 6px; }
   #caption .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-  #clock { position: absolute; right: 28px; top: 24px; font: 500 22px/1 "SF Mono", ui-monospace, Menlo, monospace;
+  #clock { position: absolute; right: 20px; top: 20px; font: 500 22px/1 "SF Mono", ui-monospace, Menlo, monospace;
     color: var(--ink); font-variant-numeric: tabular-nums; pointer-events: none; letter-spacing: -0.02em; }
   #clock small { display: block; text-align: right; font: 12px/1.6 -apple-system, sans-serif; color: var(--ink-3); letter-spacing: 0; }
   body.clean.keep-caption #caption, body.clean.keep-caption #clock { opacity: 1; }
@@ -71,7 +73,7 @@
   #track .ev.low { top: 22px; }
   #track .ev.low::after { top: -7px; }
 
-  #top { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: flex; gap: 8px;
+  #top { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); display: flex; gap: 8px;
     background: var(--panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
   #top .sep { width: 1px; background: var(--line); margin: 4px 2px; }
@@ -102,7 +104,7 @@
     #bar { grid-template-columns: auto 1fr; } #bar .speed { display: none; }
   }
   .embedded #aspectBtn,.embedded #themeBtn,.embedded #cleanBtn,.embedded #note,.embedded #legend,.embedded #clock small {display:none}
-  .embedded #top,.embedded #bar,.embedded button {border-radius:2px}
+  .embedded #top,.embedded #bar,.embedded button,.embedded #caption,.embedded #clock {border-radius:2px}
   .embedded #top {top:auto;bottom:90px;width:max-content;max-width:96%}
   .embedded #views button:nth-child(n+5) {display:none}
   .embedded #list {bottom:144px}
