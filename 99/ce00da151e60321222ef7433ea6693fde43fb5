@@ -1,0 +1,19 @@
+index.html
+  s_d91a5a30dd248c::t_6763dc8e94a334 121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "99ce00da151e60321222ef7433ea6693fde43fb5",
+  "prompts": {},
+  "sessions": {
+    "s_d91a5a30dd248c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "23ed9563-5baa-455e-8272-acdfb174b4c9",
+        "model": "unknown"
+      },
+      "human_author": "hnaboulsi <hassannaboulsi@gmail.com>"
+    }
+  }
+}
