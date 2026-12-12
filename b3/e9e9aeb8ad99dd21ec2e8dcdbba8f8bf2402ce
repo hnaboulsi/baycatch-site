@@ -1,0 +1,19 @@
+replay.html
+  s_d91a5a30dd248c::t_a2c6e1bfa3edec 40-42,47,76,107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b3e9e9aeb8ad99dd21ec2e8dcdbba8f8bf2402ce",
+  "prompts": {},
+  "sessions": {
+    "s_d91a5a30dd248c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "23ed9563-5baa-455e-8272-acdfb174b4c9",
+        "model": "unknown"
+      },
+      "human_author": "hnaboulsi <hassannaboulsi@gmail.com>"
+    }
+  }
+}
