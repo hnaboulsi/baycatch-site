@@ -43,6 +43,9 @@ th{background:var(--bg)}
 summary{cursor:pointer}
 details figure{margin:0;font-size:14px}
 #logs{margin-top:12px}
+#logs td{vertical-align:top}
+#logs td:first-child{white-space:normal;min-width:200px}
+#logs small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--ink-2)}
 #logs td:nth-child(4){font-family:monospace}
 #logs b{display:none}
 @media(max-width:760px){

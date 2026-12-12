@@ -7,8 +7,8 @@
 <meta name="description" content="Team 37 built a ball-catching UR7e in Cory 105 at UC Berkeley. Watch the throws alongside their logs and replay the joint motion in 3D.">
 <meta property="og:image" content="media/lab167.jpg">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=8">
-<script defer src="app.js?v=8"></script>
+<link rel="stylesheet" href="style.css?v=9">
+<script defer src="app.js?v=9"></script>
 </head>
 <body id="top">
 <main>
@@ -21,7 +21,7 @@
 <p>BayCatch is our final project for EECS C106A at UC Berkeley. We named it after BayMax, our robot station in Cory 105. We used two webcams to track a ball in flight and a UR7e arm to move a 3D-printed scoop under it before it landed.</p>
 <figure class="demo">
 <video id="lab" src="media/lab167.mp4" poster="media/lab167.jpg" muted playsinline preload="metadata" controls aria-label="UR7e catching a ball in Cory 105"></video>
-<figcaption>Toss #167, December 7 at 2:40:41 am in Cory 105. <button id="speed" aria-pressed="false" hidden>Play at ¼ speed</button></figcaption>
+<figcaption>Toss #167 from our last night in Cory 105, at 2:40:41 am. <button id="speed" aria-pressed="false" hidden>Play at ¼ speed</button></figcaption>
 </figure>
 <div class="stats">
 <p><b>70%</b>of throws caught on our last night</p>
@@ -56,8 +56,8 @@
 <img src="media/realsense.jpg" loading="lazy" alt="RealSense camera on the wrist of the UR7e">
 <figcaption>The marker and wrist camera. We called it an AprilTag in our slides. The code used ArUco ID 0 from the 5×5 dictionary (DICT_5X5_50).</figcaption>
 </figure>
-<p>We reprinted the marker several times. The nicest print gave us trouble because it reflected the overhead lights. We also had to keep checking the marker’s position relative to the robot. We think we bumped the setup while retrieving balls. On December 5 that measurement was off by 7.9 cm, more than the clearance inside the scoop.</p>
-<p>On December 6 the RealSense came loose from its mount. We put the ball in the scoop and compared where the webcams saw it with where we knew the scoop was from the robot’s joint angles. The two positions were about 8 cm apart. We used that difference to correct the saved marker position and repeated the check.</p>
+<p>We reprinted the marker several times. The nicest print gave us trouble because it reflected the overhead lights. We also had to keep checking the marker’s position relative to the robot. We think we bumped the setup while retrieving balls. One night that measurement was off by 7.9 cm, more than the clearance inside the scoop, and we didn’t catch a single ball.</p>
+<p>The next night the RealSense came loose from its mount. We put the ball in the scoop and compared where the webcams saw it with where we knew the scoop was from the robot’s joint angles. The two positions were about 8 cm apart. We used that difference to correct the saved marker position and repeated the check.</p>
 <h3 id="geometry">Triangulation</h3>
 <p>From one camera, we can tell which direction the ball is in, but we don’t know how far away it is. Every point along a ray from the lens projects to the same pixel. The second camera gives us another line of sight. Where the two lines meet gives us the ball’s position relative to the base of the arm.</p>
 <p>The webcams didn’t take frames at exactly the same time. We corrected for lens distortion, then used the two neighboring frames from one camera to interpolate the ball’s pixel coordinates at the time of the other camera’s frame.</p>
@@ -80,7 +80,7 @@
 <p>We predicted (56.6, 83.4) cm. Fitting the full flight afterward gave us (55.9, 76.1) cm. The difference was about 7.3 cm, mostly along the y-axis. We adjusted our aim for a consistent bias in the predictions. When the ball crossed the rim, we estimated its center was 4.8 cm from the center of the scoop.</p>
 </details>
 <h3>How accurate did we have to be?</h3>
-<p>We threw from pretty close. On December 7, we estimated the horizontal distance from release to the catch point at about 1.4 m on average. In the demo it was only about 1 m. The ball was 7 cm across and the scoop opening was 16.9 cm, so we had about (16.9 − 7) / 2 = <strong>4.95 cm</strong> of clearance on either side.</p>
+<p>We threw from pretty close. On our last night, we estimated the horizontal distance from release to the catch point at about 1.4 m on average. In the demo it was only about 1 m. The ball was 7 cm across and the scoop opening was 16.9 cm, so we had about (16.9 − 7) / 2 = <strong>4.95 cm</strong> of clearance on either side.</p>
 <p>In 81 replayed throws, our five-point prediction was within 5 cm of the full-flight estimate 44% of the time. Waiting for eight points cut the median error by 2.5 cm, but it cost us 79 ms of moving time.</p>
 
 <div class="pair">
@@ -93,7 +93,7 @@
 <section id="replay">
 <h2>Inverse kinematics and arm motion</h2>
 <p>We’d used MoveIt in our EECS C106A labs, so we used its inverse kinematics (IK) service to find joint angles that would put the scoop under the ball and keep it level. We sent eight starting guesses at once and waited for all the replies. Of the valid solutions, we picked the one that minimized the largest rotation any joint had to make from the ready pose.</p>
-<p>That round trip took a median of 28 ms across the 98 counted throws on December 7. We sent the selected joint angles directly to the arm controller. From the first camera sighting to the catch took about 0.7 seconds.</p>
+<p>That round trip took a median of 28 ms across the 98 counted throws on our last night. We sent the selected joint angles directly to the arm controller. From the first camera sighting to the catch took about 0.7 seconds.</p>
 <p>We didn’t start recording joint angles until 2:24 am on our last night in the lab. Before that, we logged how long we asked the arm to take, so we couldn’t tell exactly when it got there. That left us with 18 catches where we could time the arm and the ball stayed in the scoop.</p>
 <figure>
 <iframe src="replay.html?toss=167" title="Interactive replay of the recorded joint angles" loading="lazy"></iframe>
@@ -102,7 +102,7 @@
 </section>
 <section id="changes">
 <h2>What we changed in the lab</h2>
-<p>On November 29 we threw the ball 70 times. The arm moved 12 times and caught nothing. We were waiting for ten 3D points before making a prediction, and both cameras could see the ball together for only about 29% of its flight. We moved the tripods to get more overlap and eventually cut the tracker down to five points.</p>
+<p>On our first night of live throws, we threw the ball 70 times. The arm moved 12 times and caught nothing. We were waiting for ten 3D points before making a prediction, and both cameras could see the ball together for only about 29% of its flight. We moved the tripods to get more overlap and eventually cut the tracker down to five points.</p>
 <h3>Where the scoop waits</h3>
 <p>We started with the scoop tucked in next to the pedestal. With a wall and a cabinet behind the robot, we rarely threw that far back. We wanted to give the arm the best chance at the throws that fell short, closer to us. For the second ready pose we moved the scoop forward and left so the arm had less distance to cover on those throws.</p>
 <figure class="photos setup">
@@ -110,10 +110,10 @@
 <img src="media/ready_v2.jpg" loading="lazy" alt="Second ready pose with the scoop extended toward the thrower">
 <figcaption>Left, our first ready pose. Right, the second pose, with the scoop closer to the thrower.</figcaption>
 </figure>
-<p>With the first pose on December 4, 8 of 23 throws landed in the scoop. In the next session, 69 of 106 did. We also adjusted the cameras between sessions, so we can’t tell how much of that improvement came from the pose alone.</p>
+<p>With the first pose, 8 of 23 throws landed in the scoop. In the next session, 69 of 106 did. We also adjusted the cameras between sessions, so we can’t tell how much of that improvement came from the pose alone.</p>
 <figure class="angles">
 <video src="media/toss34.mp4" poster="media/toss34.jpg" controls muted playsinline loop preload="metadata" aria-label="Toss 34 from two phone angles: the ball lands in the scoop"></video>
-<figcaption>Toss #34, December 4 at 11:30 pm, filmed from two phones. One of the 8 catches from the first ready pose.</figcaption>
+<figcaption>Toss #34, filmed from two phones. One of the 8 catches from the first ready pose.</figcaption>
 </figure>
 <div class="stats">
 <p><b>0.62 s</b>left for the arm after the prediction</p>
@@ -122,25 +122,25 @@
 </div>
 <h3>Correcting our aim</h3>
 <p>When we replayed the camera logs, we noticed that our predictions kept missing in the same direction. During the last session we shifted the target 3.3 cm in the negative x direction and 2 cm in the negative y direction before asking MoveIt for joint angles.</p>
-<p>Afterward, we checked all 81 throws in the December 7 replay. The average prediction was 4.3 cm too far along x and 2.3 cm too far along y. Subtracting those averages from the same predictions brought the median error down from 6.5 cm to 4.4 cm in replay.</p>
+<p>Afterward, we replayed all 81 throws from that night. The average prediction was 4.3 cm too far along x and 2.3 cm too far along y. Subtracting those averages from the same predictions brought the median error down from 6.5 cm to 4.4 cm in replay.</p>
 <h3>Why we used a bin</h3>
 <p>Our original proposal had the robot throw the ball back to us. We estimated it would take a release speed of at least 3.9 m/s to reach our hands. At the lab speed limit we estimated the scoop could reach about 3.6 m/s in that direction, and we couldn’t control when the ball would roll off the rim. We ended up tipping it into a bin instead.</p>
 </section>
 <section id="run">
 <h2>Results</h2>
-<p>On our last night in the lab, December 7:</p>
+<p>On our last night in the lab:</p>
 <div class="stats">
 <p><b>70%</b>landed in the scoop (69 of 98)</p>
 <p><b>55%</b>stayed in (54 of 98)</p>
 <p><b>79%</b>landed from 1:52 to 2:07 am (26 of 33)</p>
 </div>
 <p>We counted a catch whenever the ball landed in the scoop, even if it bounced back out. We wanted to know how often the cameras and the arm could get the scoop under the ball in time. That’s what the 70% measures. Whether the ball stayed in also depended on the shape of the scoop and where the ball hit it. From 1:52 to 2:07 am, 23 of 33 (70%) stayed in.</p>
-<p class="note">For December 7, we counted throws through #174 where the arm moved and we recorded an outcome, including cases where the arm failed to return. We excluded bad throws and three misses while the scoop was tilted toward the thrower (#24–30).</p>
-<p>In the uncut run below from December 5, we caught 12 of 13 and 11 stayed in. Over that whole session, 69 of 106 (65%) landed in the scoop and 52 of 106 (49%) stayed in.</p>
+<p class="note">We counted throws through #174 where the arm moved and we recorded an outcome, including cases where the arm failed to return. We excluded bad throws and three misses while the scoop was tilted toward the thrower (#24–30).</p>
+<p>In the uncut run below, from the night we switched to the second ready pose, we caught 12 of 13 and 11 stayed in. Over that whole session, 69 of 106 (65%) landed in the scoop and 52 of 106 (49%) stayed in.</p>
 <div class="run">
 <div>
 <video id="runVideo" src="media/run.mp4?v=2" poster="media/run-poster.jpg" muted playsinline preload="metadata" controls aria-label="Uncut sequence of tosses 142 through 155"></video>
-<p class="note">Tosses #142–155, December 5. We sped up the gaps between throws and excluded one bad throw (#148) from the count.</p>
+<p class="note">Tosses #142–155. We sped up the gaps between throws and excluded one bad throw (#148) from the count.</p>
 </div>
 <div class="log">
 <div class="meta"><span><a href="log.html?f=trials-live-newpose-1205.csv">View CSV</a> · <a href="data/logs/trials-live-newpose-1205.csv" download>Download</a></span><span>Select a row to jump</span></div>
@@ -152,11 +152,11 @@
 
 <p>All five of us were EECS majors, and it probably shows in the scoop. Between the cost of printing and the time each print took, we only tried two designs. We ended up making the rim taller with cardboard and blue tape.</p>
 <figure class="single"><img src="media/scoop_v1v2.jpg" loading="lazy" alt="Two versions of the scoop with blue tape and a cardboard rim"><figcaption>Our two scoop designs.</figcaption></figure>
-<details><summary>Landing maps for December 5 and 7</summary>
+<details><summary>Landing maps for two sessions</summary>
 <p class="note">The original maps label balls that stayed in as “Caught” (green). For the catch rate above, we count both green and orange dots.</p>
 <div class="pair">
-<figure><video controls playsinline muted loop preload="none" src="media/heatmap-dec5.mp4" aria-label="December 5 landing map"></video><p>Dec 5 · All 106 counted throws. We reconstructed the arm’s motion from planned moves.</p></figure>
-<figure><video controls playsinline muted loop preload="none" src="media/heatmap-dec7.mp4" aria-label="December 7 landing map"></video><p>Dec 7 · The 65 throws at 85–90% arm speed. Tosses #167 and #149 use recorded joint angles.</p></figure>
+<figure><video controls playsinline muted loop preload="none" src="media/heatmap-dec5.mp4" aria-label="Landing map with the second ready pose"></video><p>Second ready pose · All 106 counted throws. We reconstructed the arm’s motion from planned moves.</p></figure>
+<figure><video controls playsinline muted loop preload="none" src="media/heatmap-dec7.mp4" aria-label="Landing map for our last night"></video><p>Last night · The 65 throws at 85–90% arm speed. Tosses #167 and #149 use recorded joint angles.</p></figure>
 </div></details></section>
 <section id="future">
 <h2>Future work</h2>
@@ -164,7 +164,7 @@
 <p>We’d also time the same eight requests with <a href="https://moveit.picknik.ai/main/doc/examples/ikfast/ikfast_tutorial.html">IKFast</a> plugged into MoveIt. If we called the solver directly, we’d lose MoveIt’s <a href="https://github.com/moveit/moveit2/blob/main/moveit_ros/move_group/src/default_capabilities/kinematics_service_capability.cpp">collision checks</a> on the joint angles it returns. We’d keep those checks and separately check the path the arm takes when we change the target mid-flight.</p>
 </section>
 <section class="wrap" id="data"><h2>Raw trial logs</h2>
-<p>While one of us threw the ball, another sat at the terminal and pressed a key after each throw. The script added that result to the latest row in the CSV. We didn’t record outcomes on November 29, and on December 3 the script sometimes put the result on the wrong row.</p>
+<p>While one of us threw the ball, another sat at the terminal and pressed a key after each throw. The script added that result to the latest row in the CSV. We didn’t record outcomes on our first night, and on the next one the script sometimes put the result on the wrong row.</p>
 <p>We’ll link a Google Drive folder here with the full lab recordings so you can check the results against the footage. We’ll try to label each throw with its CSV toss number and flag any matches we’re unsure about.</p>
 <table id="logs"><thead><tr><th>Session</th><th>Rows</th><th>Lab time</th><th>Commit</th><th>Log</th></tr></thead><tbody></tbody></table>
 </section>
