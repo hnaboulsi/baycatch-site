@@ -88,5 +88,6 @@ details[open] summary{margin-bottom:10px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 20px;margin-top:20px}
 .stats p{margin:0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;line-height:1.35;color:var(--ink-2)}
 .stats b{display:block;margin-bottom:3px;font-size:28px;line-height:1.15;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.stats+p,.run+p{margin-top:20px}
 .single{max-width:300px;margin-inline:auto;text-align:center}
 @media(max-width:520px){.stats b{font-size:24px}}
