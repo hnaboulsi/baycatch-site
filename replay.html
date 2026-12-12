@@ -490,7 +490,11 @@ function layout() {
   aspectBtn.textContent = aspect;
 }
 aspectBtn.onclick = () => { aspect = ASPECTS[(ASPECTS.indexOf(aspect) + 1) % ASPECTS.length]; store.set('aspect', aspect); layout(); };
-let theme = store.get('theme', 'dark');
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+const osTheme = () => darkMQ.matches ? 'dark' : 'light';
+const embedded = window.self !== window.top;
+let theme = embedded ? osTheme() : store.get('theme', 'dark');
+if (embedded) darkMQ.addEventListener('change', () => { theme = osTheme(); applyTheme(); });
 const themeBtn = document.getElementById('themeBtn');
 function applyTheme() {
   document.documentElement.dataset.theme = theme;

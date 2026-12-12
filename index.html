@@ -7,8 +7,8 @@
 <meta name="description" content="Team 37 built a ball-catching UR7e in Cory 105 at UC Berkeley. Watch the throws alongside their logs and replay the joint motion in 3D.">
 <meta property="og:image" content="media/lab167.jpg">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="app.js?v=3"></script>
 </head>
 <body id="top">
 <main>
@@ -23,7 +23,12 @@
 <video id="lab" src="media/lab167.mp4" poster="media/lab167.jpg" muted playsinline preload="metadata" controls aria-label="UR7e catching a ball in Cory 105"></video>
 <figcaption>Toss #167, December 7 at 2:40:41 am in Cory 105. <button id="speed" aria-pressed="false" hidden>Play at ¼ speed</button></figcaption>
 </figure>
-<p>In the demo, the ball was in the air for 0.76 seconds. In that time, the arm moved the scoop 38.6 cm. Across 18 catches with joint recordings, the scoop arrived a median of <strong>2 milliseconds</strong> before the ball.</p>
+<div class="stats">
+<p><b>70%</b>of throws caught on our last night</p>
+<p><b>0.76 s</b>ball in the air in the demo</p>
+<p><b>38.6 cm</b>scoop moved in that time</p>
+<p><b>2 ms</b>median time the scoop beat the ball, across 18 recorded catches</p>
+</div>
 <section id="method">
 <h2>How it works</h2>
 <figure class="architecture">
@@ -114,9 +119,12 @@
 </section>
 <section id="run">
 <h2>Results</h2>
-<p>On our last night, we caught <strong>69 of 98 throws (70%)</strong>. We counted a catch whenever the ball landed in the scoop, even if it bounced back out. If we only count the ones that stayed in, we got 54 of 98 (55%).</p>
-<p>We wanted to know how often the cameras and the arm could get the scoop under the ball in time. That’s what the 70% measures. Whether the ball stayed in also depended on the shape of the scoop and where the ball hit it.</p>
-<p>From 1:52 to 2:07 am, we caught 26 of 33 (79%), and 23 of 33 (70%) stayed in.</p>
+<div class="stats">
+<p><b>70%</b>landed in the scoop on our last night (69 of 98)</p>
+<p><b>55%</b>stayed in (54 of 98)</p>
+<p><b>79%</b>landed in our best 15 minutes, 1:52–2:07 am (26 of 33)</p>
+</div>
+<p>We counted a catch whenever the ball landed in the scoop, even if it bounced back out. We wanted to know how often the cameras and the arm could get the scoop under the ball in time. That’s what the 70% measures. Whether the ball stayed in also depended on the shape of the scoop and where the ball hit it. In the best 15 minutes, 23 of 33 (70%) stayed in.</p>
 <p class="note">For December 7, we counted throws through #174 where the arm moved and we recorded an outcome, including cases where the arm failed to return. We excluded bad throws and three misses while the scoop was tilted toward the thrower (#24–30).</p>
 <p>In the uncut run below from December 5, we caught 12 of 13 and 11 stayed in. Over that whole session, 69 of 106 (65%) landed in the scoop and 52 of 106 (49%) stayed in.</p>
 <div class="run">
@@ -132,11 +140,8 @@
 </div></div>
 
 
-<div class="scoop">
-<figure><img src="media/scoop_v1v2.jpg" alt="Two versions of the scoop with blue tape and a cardboard rim"><figcaption>Two versions of the scoop.</figcaption></figure>
-<div><p>All five of us were EECS majors, and it probably shows in the scoop. Between the cost of printing and the time each print took, we only got to try a couple of designs. We ended up making the rim taller with cardboard and blue tape.</p>
-</div>
-</div>
+<p>All five of us were EECS majors, and it probably shows in the scoop. Between the cost of printing and the time each print took, we only tried two designs. We ended up making the rim taller with cardboard and blue tape.</p>
+<figure class="single"><img src="media/scoop_v1v2.jpg" loading="lazy" alt="Two versions of the scoop with blue tape and a cardboard rim"><figcaption>Our two scoop designs.</figcaption></figure>
 <details><summary>Landing maps for December 5 and 7</summary>
 <p class="note">The original maps label balls that stayed in as “Caught” (green). For the catch rate above, we count both green and orange dots.</p>
 <div class="pair">
