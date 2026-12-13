@@ -1,0 +1,14 @@
+index.html
+  h_c01f38f8fff2db 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "070c82cc25035c3794e3dc89534d24e17d56d50d",
+  "prompts": {},
+  "humans": {
+    "h_c01f38f8fff2db": {
+      "author": "hnaboulsi <hassannaboulsi@gmail.com>"
+    }
+  }
+}
