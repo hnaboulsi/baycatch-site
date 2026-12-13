@@ -7,7 +7,7 @@
 <meta name="description" content="Team 37 built a ball-catching UR7e in Cory 105 at UC Berkeley. Watch the throws alongside their logs and replay the joint motion in 3D.">
 <meta property="og:image" content="media/lab167.jpg">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <script defer src="app.js?v=12"></script>
 </head>
 <body id="top">
@@ -115,15 +115,6 @@
 <figcaption>Left, our first ready pose. Right, the second pose, with the scoop closer to the thrower.</figcaption>
 </figure>
 <p>With the first pose, 8 of 23 throws landed in the scoop. In the next session, 69 of 106 did. We also adjusted the cameras between sessions, so we can’t tell how much of that improvement came from the pose alone.</p>
-<figure class="angles">
-<video src="media/toss34.mp4" poster="media/toss34.jpg" controls muted playsinline loop preload="metadata" aria-label="Toss 34 from two phone angles: the ball lands in the scoop"></video>
-<figcaption>Toss #34, filmed from two phones. One of the 8 catches from the first ready pose.</figcaption>
-</figure>
-<div class="stats">
-<p><b>0.62 s</b>left for the arm after the prediction</p>
-<p><b>11 ms</b>for MoveIt to find joint angles</p>
-<p><b>53, 65</b>predicted catch point (x, y) in cm</p>
-</div>
 <h3>Correcting our aim</h3>
 <p>When we replayed the camera logs, we noticed that our predictions kept missing in the same direction. During the last session we shifted the target 3.3 cm in the negative x direction and 2 cm in the negative y direction before asking MoveIt for joint angles.</p>
 <p>Afterward, we replayed all 81 throws from that night. The average prediction was 4.3 cm too far along x and 2.3 cm too far along y. Subtracting those averages from the same predictions brought the median error down from 6.5 cm to 4.4 cm in replay.</p>
