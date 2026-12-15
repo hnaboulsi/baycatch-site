@@ -1,0 +1,28 @@
+files/catch.launch.py
+  s_e1ad61fecb81f3::t_c0e89c1481fa21 1-63
+files/catch.yaml
+  s_e1ad61fecb81f3::t_c0e89c1481fa21 1-57
+index.html
+  s_e1ad61fecb81f3::t_7a25cd736d9aed 146-176
+  s_e1ad61fecb81f3::t_7df34e7000e29e 10,21,232-246,249-260
+  s_e1ad61fecb81f3::t_57178df3dcc011 51-52,57,69-70,125
+  s_e1ad61fecb81f3::t_73246f0a368aef 34-50,53-56,58-68,71-76
+style.css
+  s_e1ad61fecb81f3::t_7df34e7000e29e 99-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b00d60a79a21fcb714b9aa7cf22c61deb5770191",
+  "prompts": {},
+  "sessions": {
+    "s_e1ad61fecb81f3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dfbb438b-75e2-4a65-9d0a-2e8cfdf05923",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "hnaboulsi <hassannaboulsi@gmail.com>"
+    }
+  }
+}
