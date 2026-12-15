@@ -1,0 +1,23 @@
+index.html
+  s_9eb1bafd20ea65::t_a2d26fe17bd02e 12-13
+replay.html
+  s_9eb1bafd20ea65::t_a2d26fe17bd02e 113-114
+log.html
+  s_9eb1bafd20ea65::t_a2d26fe17bd02e 19-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "033982704ee14154a8b6e2994ae01ffa819703b5",
+  "prompts": {},
+  "sessions": {
+    "s_9eb1bafd20ea65": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cddcba59-0236-48ce-ab88-ef223bb36878",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "hnaboulsi <hassannaboulsi@gmail.com>"
+    }
+  }
+}
