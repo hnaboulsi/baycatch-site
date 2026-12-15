@@ -1,0 +1,23 @@
+index.html
+  s_e1ad61fecb81f3::t_318fc79ccfb6f0 10
+  s_e1ad61fecb81f3::t_874f63ff9b59d2 52,68
+style.css
+  s_e1ad61fecb81f3::t_318fc79ccfb6f0 105
+  s_e1ad61fecb81f3::t_bc30051b57044a 104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0137f530dbcf5c309313af601e9493140fd80b87",
+  "prompts": {},
+  "sessions": {
+    "s_e1ad61fecb81f3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dfbb438b-75e2-4a65-9d0a-2e8cfdf05923",
+        "model": "unknown"
+      },
+      "human_author": "hnaboulsi <hassannaboulsi@gmail.com>"
+    }
+  }
+}
