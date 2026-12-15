@@ -7,7 +7,7 @@
 <meta name="description" content="Team 37 built a ball-catching UR7e in Cory 105 at UC Berkeley. Watch the throws alongside their logs and replay the joint motion in 3D.">
 <meta property="og:image" content="media/lab167.jpg">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=16">
 <script defer src="app.js?v=12"></script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -49,7 +49,7 @@
 </ul>
 <h3>Choices we made</h3>
 <p><strong>Two fixed webcams.</strong> Early on we tried tracking with the RealSense on the wrist plus one webcam. A camera on the wrist moves as soon as the arm does, which is exactly when we need it to keep watching the ball. We dropped that mode early and used the RealSense only to measure where the marker was. Two C922s on tripods gave us 60 fps from two angles, but every bump to a tripod meant recalibrating.</p>
-<p><strong>Color instead of a trained detector.</strong> We found the ball by thresholding its color in HSV and keeping the biggest round blob. That took a few milliseconds per frame on the lab PC with no GPU. The downside is that anything else green looks like the ball. Spare balls on the floor got picked up as the ball, so we kept only one ball in view while throwing.</p>
+<p><strong>Color instead of a trained detector.</strong> We found the ball by thresholding its color in HSV and keeping the biggest round blob. That took a few milliseconds per frame on the lab PC. The downside is that anything else green looks like the ball. Spare balls on the floor got picked up as the ball, so we kept only one ball in view while throwing.</p>
 <p><strong>Predict once, move once.</strong> After five 3D points we predicted the catch point and sent the arm a single joint-space move with a set duration. Because we picked the duration ourselves, we knew before sending it whether the arm would get there in time, and we skipped throws it couldn’t make. We didn’t use MoveIt’s planner, since a planned path takes longer to compute and we wouldn’t know its duration ahead of time. The cost is that the arm can’t correct itself once it starts moving, even after later points show the first guess was off.</p>
 <p><strong>A scoop, not a grab.</strong> Closing a gripper on a ball in flight would have needed timing within a few milliseconds. A scoop with a 16.9 cm opening gave us about 5 cm of room on each side, and the gripper only had to hold the scoop.</p>
 <h3>How these choices hold up</h3>
@@ -65,7 +65,7 @@
 <tr><td>Robotiq Hand-E gripper</td><td>1</td><td>Held the scoop by its bar</td></tr>
 <tr><td>Logitech C922 Pro Stream webcam</td><td>2</td><td>Tracked the ball at 1280 × 720, 60 fps</td></tr>
 <tr><td>Camera tripods</td><td>2</td><td>Held the webcams about 3 m from the scoop, on taped floor marks</td></tr>
-<tr><td>Intel RealSense on the Lab 5 wrist mount</td><td>1</td><td>Measured the marker’s position relative to the arm, then came off</td></tr>
+<tr><td>Intel RealSense on the Lab 5 wrist mount</td><td>1</td><td>Measured the marker’s position relative to the arm. We took it off before throwing.</td></tr>
 <tr><td>3D-printed scoop</td><td>1</td><td>17.8 cm across on the outside, about 10 cm tall, with a bar for the gripper. We printed two designs.</td></tr>
 <tr><td>ArUco marker, 35 cm</td><td>1</td><td>Printed on paper with a rigid backing and taped to the pillar</td></tr>
 <tr><td>Green juggling ball, 7 cm</td><td>1</td><td>The ball. The hot pink one didn’t work under the lab lights.</td></tr>
