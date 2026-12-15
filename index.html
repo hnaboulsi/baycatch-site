@@ -145,7 +145,7 @@
 </section>
 <section id="software">
 <h2>Software</h2>
-<p>Everything ran in one ROS 2 package called <code>bag_catcher</code>. The name is left over from when we planned to catch a bag. Most of the logic is plain Python with no ROS in it, so we could test it on our laptops and replay a night’s camera logs through it after we left the lab. GitHub ran about 100 tests on every change.</p>
+<p>Everything ran in one ROS 2 package called <code>bag_catcher</code>. The name is left over from when we planned to catch a bag. Most of the logic is plain Python with no ROS in it, so we could test it on our laptops and replay a night’s camera logs through it after we left the lab.</p>
 <table class="text"><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>
 <tr><td><code>camera_node.py</code>, <code>detect.py</code></td><td>One node per webcam. Reads frames, finds the ball by color and publishes its center pixel with a timestamp.</td></tr>
 <tr><td><code>catcher_node.py</code></td><td>The ROS wiring. Listens to both cameras, runs the tracker and the catch logic, and passes their commands to the arm.</td></tr>
