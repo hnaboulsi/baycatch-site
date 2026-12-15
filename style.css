@@ -96,3 +96,9 @@ figure+p,figure+h3{margin-top:28px}
 #run .stats,#changes .stats{grid-template-columns:repeat(3,1fr)}
 .single{max-width:300px;margin-inline:auto;text-align:center}
 @media(max-width:520px){.stats b{font-size:24px}}
+table.text{margin-top:16px}
+table.text td{white-space:normal;vertical-align:top}
+table.text td:first-child{min-width:150px}
+ul,ol{margin:16px 0 0;padding-left:22px}
+li+li{margin-top:6px}
+code{font-size:14px}

@@ -1,0 +1,57 @@
+detect:
+  hsv_low: [53, 58, 60]
+  hsv_high: [78, 255, 255]
+  min_area: 26
+  min_roundness: 0.22
+camera: {exposure: 0, focus: 0}
+cameras:
+- {name: front, source: /dev/v4l/by-id/usb-046d_C922_Pro_Stream_Webcam_13FE52BF-video-index0,
+  width: 1280, height: 720, fps: 60, fourcc: MJPG}
+- {name: side, source: /dev/v4l/by-id/usb-046d_C922_Pro_Stream_Webcam_837AAE4F-video-index0,
+  width: 1280, height: 720, fps: 60, fourcc: MJPG}
+tags:
+  0:
+    family: DICT_5X5_50
+    size_m: 0.35
+    xyz_m: [-0.548, -0.275, 1.169]
+    rpy_deg: [-170.8, -87.7, 78.1]
+tracker:
+  commit_points: 5
+  catch_height_m: 0.22
+  max_reproj_px: 50.0
+  min_toss_speed_m_s: 1.5
+  max_fit_residual_m: 0.08
+  start_zone:
+    x: [-3.0, 4.5]
+    y: [-3.0, 4.5]
+    z: [-1.5, 2.5]
+  skip_points: 0
+robot:
+  ready_joints: [3.7919, -2.0422, -1.8387, -2.4044, -1.4031, -1.5676]
+  ready_tol_rad: 0.05
+  scoop_offset_m: [-0.042, 0.152, 0.171]
+  catch_quat_xyzw: [-0.1682, 0.6876, 0.1697, 0.6856]
+  workspace:
+    x: [0.25, 0.9]
+    y: [0.1, 1.0]
+    z: [0.1, 0.6]
+  speed_fraction: 0.6
+  setup_speed_fraction: 0.5
+  max_joint_change_rad: 1.0
+  margin_s: 0.05
+  hold_s: 1.0
+  ik_timeout_s: 0.05
+  avoid_collisions: true
+  trajectory_action: /scaled_joint_trajectory_controller/follow_joint_trajectory
+  speed_scaling_topic: /speed_scaling_state_broadcaster/speed_scaling
+  catch_wait_s: 0.8
+  return_speed_fraction: 0.4
+  dump_wrist_rad: -2.8
+  dump_speed_fraction: 0.6
+  dump_shake_rad: 0.35
+  dump_shakes: 0
+  bin_joints: [3.7382, -1.9049, -1.7994, -2.5913, -1.2891, -1.5675]
+  bin_move_s: 1.5
+  min_move_s: 0.18
+  auto_dump: true
+  aim_offset_m: [-0.033, -0.02]

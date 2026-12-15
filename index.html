@@ -7,7 +7,7 @@
 <meta name="description" content="Team 37 built a ball-catching UR7e in Cory 105 at UC Berkeley. Watch the throws alongside their logs and replay the joint motion in 3D.">
 <meta property="og:image" content="media/lab167.jpg">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <script defer src="app.js?v=12"></script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -18,7 +18,7 @@
 <h1>BayCatch</h1>
 <p class="authors"><span>Hassan Naboulsi</span>, <span>Mackenzie Chan</span>, <span>Iffat Thasina</span>, <span>Chuhan Wang</span>, <span>Jonathan Garcia Garcia</span></p>
 <p>UC Berkeley · EECS C106A · Fall 2026 · Team 37</p>
-<nav><a href="media/montage.mp4">Project video</a><a href="#run" class="watch">Uncut run</a><a href="#replay">3D replay</a><a href="#data">Trial logs</a></nav>
+<nav><a href="media/montage.mp4">Project video</a><a href="#run" class="watch">Uncut run</a><a href="#replay">3D replay</a><a href="#data">Trial logs</a><a href="#materials">Code</a></nav>
 </header>
 <p>BayCatch is our final project for EECS C106A at UC Berkeley. We named it after BayMax, our robot station in Cory 105. We used two webcams to track a ball in flight and a UR7e arm to move a 3D-printed scoop under it before it landed.</p>
 <figure class="demo">
@@ -31,6 +31,49 @@
 <p><b>38.6 cm</b>scoop moved in that time</p>
 <p><b>2 ms</b>median lead of the scoop over the ball (18 catches)</p>
 </div>
+<section id="goal">
+<h2>What we set out to do</h2>
+<p>We wanted one of us to toss a ball underhand from across the lab and have the arm catch it without anyone touching the robot, then empty the scoop and get ready for the next throw.</p>
+<p>Most of our throws were in the air for less than a second. The arm had to start moving well before the ball came down, so it couldn’t wait to see where the ball landed. It had to guess from the first fraction of the flight. That meant we had to locate the ball in 3D using two webcams that didn’t take frames at the same time, predict where it would come down from a handful of noisy points, and get a 6-joint arm there in under half a second while staying inside the lab’s speed limits.</p>
+<p>Nobody needs a robot that catches juggling balls, but the same problem shows up whenever a robot has to commit to a motion before it knows exactly where something will be. Sorting lines that toss packages between conveyors, a person tossing a part to a robot instead of setting it down, and catching something that slips off a shelf are all versions of it.</p>
+</section>
+<section id="design">
+<h2>Design</h2>
+<h3>What it had to do</h3>
+<ul>
+<li>Get the scoop under the ball before the ball dropped below the rim. Once we had a prediction, that left the arm about 0.4 s.</li>
+<li>Aim within about 5 cm of where the ball actually came down. We explain where that number comes from in <a href="#accuracy">How accurate did we have to be?</a></li>
+<li>Stay inside the lab’s rules: speed slider at 70% or lower, one of us on the e-stop, catch points inside a box away from the wall and cabinet, and no joint turning more than 1 rad (57°) in one move.</li>
+<li>Reset on its own. After each throw the arm had to tip the ball into a bin and go back to its ready pose so we could keep throwing.</li>
+<li>Use what we had: the UR7e at our station, two webcams from the course, and a 3D printer.</li>
+</ul>
+<h3>Choices we made</h3>
+<p><strong>Two fixed webcams.</strong> Early on we tried tracking with the RealSense on the wrist plus one webcam. A camera on the wrist moves as soon as the arm does, which is exactly when we need it to keep watching the ball. We dropped that mode early and used the RealSense only to measure where the marker was. Two C922s on tripods gave us 60 fps from two angles, but every bump to a tripod meant recalibrating.</p>
+<p><strong>Color instead of a trained detector.</strong> We found the ball by thresholding its color in HSV and keeping the biggest round blob. That took a few milliseconds per frame on the lab PC with no GPU. The downside is that anything else green looks like the ball. Spare balls on the floor got picked up as the ball, so we kept only one ball in view while throwing.</p>
+<p><strong>Predict once, move once.</strong> After five 3D points we predicted the catch point and sent the arm a single joint-space move with a set duration. Because we picked the duration ourselves, we knew before sending it whether the arm would get there in time, and we skipped throws it couldn’t make. We didn’t use MoveIt’s planner, since a planned path takes longer to compute and we wouldn’t know its duration ahead of time. The cost is that the arm can’t correct itself once it starts moving, even after later points show the first guess was off.</p>
+<p><strong>A scoop, not a grab.</strong> Closing a gripper on a ball in flight would have needed timing within a few milliseconds. A scoop with a 16.9 cm opening gave us about 5 cm of room on each side, and the gripper only had to hold the scoop.</p>
+<h3>How these choices hold up</h3>
+<p>The weakest part was calibration. With the cameras on light tripods 3 m away, a 1° tilt moved our estimate of the ball by about 5 cm, which is all the room the scoop had. A real installation would bolt the cameras to the wall or the robot’s table and check them against a known point at startup. We did a version of that check by hand with the ball sitting in the scoop.</p>
+<p>For durability, the gripper held the scoop by its bar instead of bolts, and the arm sometimes went into a protective stop right after catching a ball at the end of a very short move. Every stop we logged came after a move shorter than 0.25 s. We set a minimum move time of 0.18 s, and the stops went away for the rest of our sessions. We never confirmed the cause on the teach pendant, though.</p>
+<p>The software was cheap to run. Detection took a few milliseconds per frame, the IK round trip had a median of 28 ms, and each throw used one move out and one move back. The expensive part was our time. Setting up and calibrating took one to two hours of each three-hour lab slot, and that’s why we showed a video instead of a live demo.</p>
+</section>
+<section id="hardware">
+<h2>Hardware</h2>
+<p>We didn’t build much hardware. The arm, gripper and cameras belonged to the lab. We designed and printed the scoop, printed the marker, and taped a lot of things to the floor.</p>
+<table class="text"><thead><tr><th>Part</th><th>Qty</th><th>What we used it for</th></tr></thead><tbody>
+<tr><td>Universal Robots UR7e</td><td>1</td><td>The arm at the BayMax station in Cory 105</td></tr>
+<tr><td>Robotiq Hand-E gripper</td><td>1</td><td>Held the scoop by its bar</td></tr>
+<tr><td>Logitech C922 Pro Stream webcam</td><td>2</td><td>Tracked the ball at 1280 × 720, 60 fps</td></tr>
+<tr><td>Camera tripods</td><td>2</td><td>Held the webcams about 3 m from the scoop, on taped floor marks</td></tr>
+<tr><td>Intel RealSense on the Lab 5 wrist mount</td><td>1</td><td>Measured the marker’s position relative to the arm, then came off</td></tr>
+<tr><td>3D-printed scoop</td><td>1</td><td>17.8 cm across on the outside, about 10 cm tall, with a bar for the gripper. We printed two designs.</td></tr>
+<tr><td>ArUco marker, 35 cm</td><td>1</td><td>Printed on paper with a rigid backing and taped to the pillar</td></tr>
+<tr><td>Green juggling ball, 7 cm</td><td>1</td><td>The ball. The hot pink one didn’t work under the lab lights.</td></tr>
+<tr><td>Cardboard box</td><td>1</td><td>The bin the arm tipped each ball into</td></tr>
+<tr><td>Cardboard and blue tape</td><td>Lots</td><td>A taller rim on the scoop, so fewer balls bounced out</td></tr>
+<tr><td>Lab PC with ROS 2 Humble</td><td>1</td><td>Ran the camera nodes, the catcher and MoveIt</td></tr>
+</tbody></table>
+</section>
 <section id="method">
 <h2>How it works</h2>
 <figure class="architecture">
@@ -79,7 +122,7 @@
 <div class="equation">x ≈ 0.6430 − 0.0997 × 0.7677 ≈ 0.566 m<br>y ≈ 1.7111 − 1.1429 × 0.7677 ≈ 0.834 m</div>
 <p>We predicted (56.6, 83.4) cm. Fitting the full flight afterward gave us (55.9, 76.1) cm. The difference was about 7.3 cm, mostly along the y-axis. We adjusted our aim for a consistent bias in the predictions. When the ball crossed the rim, we estimated its center was 4.8 cm from the center of the scoop.</p>
 </details>
-<h3>How accurate did we have to be?</h3>
+<h3 id="accuracy">How accurate did we have to be?</h3>
 <p>We threw from pretty close. On our last night, we estimated the horizontal distance from release to the catch point at about 1.4 m on average. In the demo it was only about 1 m. The ball was 7 cm across and the scoop opening was 16.9 cm, so we had about (16.9 − 7) / 2 = <strong>4.95 cm</strong> of clearance on either side.</p>
 <p>In 81 replayed throws, our five-point prediction was within 5 cm of the full-flight estimate 44% of the time. Waiting for eight points cut the median error by 2.5 cm, but it cost us 79 ms of moving time.</p>
 
@@ -99,6 +142,37 @@
 <iframe src="replay.html?toss=167" title="Interactive replay of the recorded joint angles" loading="lazy"></iframe>
 <figcaption>The replay uses joint angles recorded at 50 Hz. The dashed curve shows the predicted trajectory. Drag sideways to rotate the view or <a href="replay.html?toss=167">open the full replay</a>.</figcaption>
 </figure>
+</section>
+<section id="software">
+<h2>Software</h2>
+<p>Everything ran in one ROS 2 package called <code>bag_catcher</code>. The name is left over from when we planned to catch a bag. Most of the logic is plain Python with no ROS in it, so we could test it on our laptops and replay a night’s camera logs through it after we left the lab. GitHub ran about 100 tests on every change.</p>
+<table class="text"><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>camera_node.py</code>, <code>detect.py</code></td><td>One node per webcam. Reads frames, finds the ball by color and publishes its center pixel with a timestamp.</td></tr>
+<tr><td><code>catcher_node.py</code></td><td>The ROS wiring. Listens to both cameras, runs the tracker and the catch logic, and passes their commands to the arm.</td></tr>
+<tr><td><code>tracker.py</code>, <code>triangulate.py</code>, <code>predict.py</code></td><td>Pairs up frames from the two cameras, triangulates each point and fits the flight once there are five.</td></tr>
+<tr><td><code>catcher.py</code></td><td>The catch logic as a state machine: ready, tracking, committed, moving, waiting, returning. Every safety and timing check lives here.</td></tr>
+<tr><td><code>robot.py</code></td><td>The only file that moves the arm. Sends IK requests to MoveIt and joint goals to the UR controller, and reads the speed slider.</td></tr>
+<tr><td><code>dump.py</code></td><td>Carries the ball over the bin, turns the last wrist joint to tip it out, and comes back.</td></tr>
+<tr><td><code>trials.py</code></td><td>Writes a row per throw to the trial CSV, plus the key presses we used to mark each result.</td></tr>
+<tr><td><code>calibrate_camera.py</code>, <code>locate_camera.py</code>, <code>tune_hsv.py</code></td><td>Setup tools. Lens calibration, finding each webcam’s pose from the marker, and tuning the color range on a live feed.</td></tr>
+<tr><td><code>replay.py</code>, <code>sim.py</code></td><td>Re-run a saved camera log through the tracker, and compare prediction error against how many points we wait for. Most of the numbers on this page come from these.</td></tr>
+<tr><td><code>launch/catch.launch.py</code></td><td>Starts both camera nodes, the catcher and MoveIt for the UR7e. The robot connection from the course’s <code>ur7e_utils</code> runs first in its own terminal.</td></tr>
+<tr><td><code>config/catch.yaml</code>, <code>config/cameras/*.yaml</code></td><td>Every setting in one file: color range, marker pose, ready pose, scoop offset, workspace box and speeds. Each camera file holds that webcam’s lens calibration and pose.</td></tr>
+</tbody></table>
+<p>We didn’t write our own URDF. MoveIt loaded the standard UR7e model from the course’s <code>ur_moveit_config</code>. We asked IK to place the last wrist link and handled the scoop ourselves. The config stores where the center of the rim sits relative to that link, and we subtracted that offset from each catch point before sending the request.</p>
+<h3>One throw, start to finish</h3>
+<ol>
+<li>The arm waits at its ready pose with the scoop level and the rim 22 cm above the base.</li>
+<li>Each camera node pulls 1280 × 720 frames at 60 fps, thresholds them for green and sends the center of the biggest round blob to the catcher.</li>
+<li>The catcher lines up frames from the two cameras and triangulates each 3D point. It throws out points that land far from where the cameras saw the ball.</li>
+<li>Once the ball is moving faster than 1.5 m/s and we have five points, it fits the flight, finds where the ball comes down through rim height and shifts that point by our aim correction.</li>
+<li>If that point is outside the workspace box, the arm stays put and the throw is logged as out of reach.</li>
+<li>It sends MoveIt eight IK requests from different starting guesses and keeps the answer with the smallest largest joint rotation. If any joint would turn more than 1 rad, it skips the throw.</li>
+<li>It sets the move time from the joint that has to turn the farthest. If the scoop can’t arrive 50 ms before the ball, it skips the throw.</li>
+<li>It sends one joint move to the UR controller and holds the scoop there until 0.8 s after the predicted landing.</li>
+<li>The arm carries the ball over the bin, tips it in and goes back to the ready pose.</li>
+<li>Whoever is at the keyboard presses a key for the result, and the trial log gets a new row.</li>
+</ol>
 </section>
 <section id="changes">
 <h2>What went wrong and what we changed</h2>
@@ -155,10 +229,35 @@
 <figure><video controls playsinline muted loop preload="none" src="media/heatmap-dec5.mp4" aria-label="Landing map with the second ready pose"></video><p>Second ready pose · All 106 counted throws. We reconstructed the arm’s motion from planned moves.</p></figure>
 <figure><video controls playsinline muted loop preload="none" src="media/heatmap-dec7.mp4" aria-label="Landing map for our last night"></video><p>Last night · The 65 throws at 85–90% arm speed. Tosses #167 and #149 use recorded joint angles.</p></figure>
 </div></details></section>
-<section id="future">
-<h2>Future work</h2>
+<section id="conclusion">
+<h2>Conclusion</h2>
+<h3>How we did against our goals</h3>
+<p>When the cameras stayed calibrated, the arm got the scoop under 70% of throws on our last night and 79% during its best stretch. On the 18 catches we could time, the scoop beat the ball by a median of 2 ms, so we met the timing goal with almost nothing to spare. Aim was the weaker half. In replay, our five-point predictions were within 5 cm only 44% of the time. The aim correction brought the median error down to 4.4 cm, right at the edge of what the scoop could take.</p>
+<p>We stayed inside the lab’s limits the whole time. On our last night the arm emptied the scoop into the bin and went back to its ready pose on its own, so we could keep throwing without touching it. We fell short on setup. Calibrating took too long to do with an audience watching, and only 55% of the balls stayed in the scoop.</p>
+<h3>Flaws and hacks</h3>
+<ul>
+<li>The taller rim is cardboard and blue tape. We only had the time and money to print two scoops.</li>
+<li>The aim correction is a fixed shift based on how far off the predictions had been, not a fix for the cause. We think the first few points catch the ball while it’s still speeding up out of the thrower’s hand. Skipping the first four points removed most of the bias in replay, but it cost about 90 ms. When we tried it in the lab, most throws ended before we had enough points.</li>
+<li>MoveIt didn’t know the scoop or the gripper existed, so its collision checks only covered the arm. The workspace box and the 1 rad limit kept the scoop clear of the wall and cabinet, but nothing checked the scoop itself.</li>
+<li>The 0.18 s minimum move time is a workaround for protective stops we never fully explained.</li>
+<li>We marked every result by hand. On one night the script attached the result to the newest row instead of the throw we meant, so we rewrote it to wait for the right row.</li>
+<li>After the RealSense came loose, we corrected the marker’s position using the ball sitting in the scoop. That worked, but it’s only as good as our estimate of where the scoop is.</li>
+</ul>
+<h3 id="future">Future work</h3>
 <p>On the nine misses we could time, the scoop was a median of 264 ms late. We’d like to see if we can start moving after the third observation and correct the target as the next few points come in. In our replay of 81 throws, predicting after three points gave us 49 ms more time at the median, but the median error went from 6.5 to 8.9 cm. We’d try the corrections in simulation first.</p>
 <p>We’d also time the same eight requests with <a href="https://moveit.picknik.ai/main/doc/examples/ikfast/ikfast_tutorial.html">IKFast</a> plugged into MoveIt. If we called the solver directly, we’d lose MoveIt’s <a href="https://github.com/moveit/moveit2/blob/main/moveit_ros/move_group/src/default_capabilities/kinematics_service_capability.cpp">collision checks</a> on the joint angles it returns. We’d keep those checks and separately check the path the arm takes when we change the target mid-flight.</p>
+<p>Before any of that, we’d bolt the cameras down and check them against the ball in the scoop at startup, so a bumped camera shows up before the first throw and not after a night of misses.</p>
+</section>
+<section id="materials">
+<h2>Code, CAD and data sheets</h2>
+<p>Our team repository is private, so we put a copy of the final code here.</p>
+<ul>
+<li><a href="files/baycatch-code.zip" download>Code (zip, 82 KB)</a>. The <code>bag_catcher</code> ROS 2 package as we ran it on our last night, with its tests. The trial logs are below.</li>
+<li><a href="files/catch.launch.py">Launch file</a> and <a href="files/catch.yaml">final config</a></li>
+<li><a href="files/scoop.stl" download>Scoop CAD (STL)</a>. The black scoop from the demo video, without the tape.</li>
+<li>Data sheets: <a href="https://www.universal-robots.com/products/ur7e/">UR7e</a>, <a href="https://robotiq.com/products/hand-e-adaptive-robot-gripper">Robotiq Hand-E</a>, <a href="https://www.logitech.com/en-us/products/webcams/c922-pro-stream-webcam.960-001087.html">Logitech C922</a>, <a href="https://www.mouser.com/datasheet/2/612/Intel_RealSense_D400_Family_Datasheet-1504203.pdf">Intel RealSense D400 series</a></li>
+<li>Videos: the <a href="media/montage.mp4">project video</a>, the <a href="#run">uncut run</a>, the <a href="#replay">3D replay</a> and the landing maps in <a href="#run">Results</a></li>
+</ul>
 </section>
 <section class="wrap" id="data"><h2>Raw trial logs</h2>
 <p>While one of us threw the ball, another sat at the terminal and pressed a key after each throw. The script added that result to the latest row in the CSV.</p>
