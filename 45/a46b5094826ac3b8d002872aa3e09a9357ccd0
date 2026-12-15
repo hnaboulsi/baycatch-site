@@ -1,0 +1,20 @@
+index.html
+  s_e1ad61fecb81f3::t_492c7d566fd09b 46,51-53,56-58,68,71,86,96,104-105,108,111,117,137,139,147,156,158-159,161,170,180,182,184,192,197,207,209,226,228-229,235,239-240,243,246-248,263
+  s_e1ad61fecb81f3::t_36143926d70934 37,62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "45a46b5094826ac3b8d002872aa3e09a9357ccd0",
+  "prompts": {},
+  "sessions": {
+    "s_e1ad61fecb81f3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dfbb438b-75e2-4a65-9d0a-2e8cfdf05923",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "hnaboulsi <hassannaboulsi@gmail.com>"
+    }
+  }
+}
