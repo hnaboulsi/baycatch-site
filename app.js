@@ -81,3 +81,136 @@ document.querySelectorAll('details').forEach(panel => panel.ontoggle = () => {
     else v.pause();
   });
 });
+
+// Tabs: one panel per report section. Any #id link opens the tab that holds it.
+const panels = [...document.querySelectorAll('.panel')];
+const tabLinks = [...document.querySelectorAll('.tabs a')];
+const inkBar = document.querySelector('.tabs .ink');
+const topbar = document.querySelector('.topbar');
+const progress = document.querySelector('.progress span');
+let current = null;
+
+panels.forEach((panel, i) => {
+  const nav = document.createElement('nav');
+  nav.className = 'pager';
+  nav.setAttribute('aria-label', 'Previous and next tab');
+  const link = (p, cls, label) => `<a class="${cls}" href="#${p.id}"><small>${label}</small><b>${tabLinks.find(a => a.dataset.tab === p.id).textContent}</b></a>`;
+  nav.innerHTML = (panels[i - 1] ? link(panels[i - 1], 'prev', '← Previous') : '') + (panels[i + 1] ? link(panels[i + 1], 'next', 'Next →') : '');
+  panel.append(nav);
+});
+
+function moveInk() {
+  const tab = tabLinks.find(a => a.getAttribute('aria-current') === 'page');
+  if (!tab) return;
+  inkBar.style.left = tab.offsetLeft + 'px';
+  inkBar.style.width = tab.offsetWidth + 'px';
+}
+
+function show(panel) {
+  if (panel === current) return false;
+  if (current) current.querySelectorAll('video').forEach(v => v.pause());
+  panels.forEach(p => p.classList.toggle('active', p === panel));
+  panels.forEach(p => p.classList.remove('enter'));
+  if (current) {
+    panel.classList.add('enter');
+    panel.addEventListener('animationend', () => panel.classList.remove('enter'), { once: true });
+  }
+  tabLinks.forEach(a => {
+    if (a.dataset.tab === panel.id) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  moveInk();
+  tabLinks.find(a => a.dataset.tab === panel.id).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  document.title = (panel.id === 'introduction' ? '' : panel.getAttribute('aria-label') + ' | ') + 'BayCatch | A robot that catches a ball in flight';
+  current = panel;
+  watchSubnav();
+  return true;
+}
+
+function route(hash, smooth) {
+  const target = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+  const panel = target?.closest('.panel') || panels[0];
+  const switched = show(panel);
+  if (target?.tagName === 'DETAILS') target.open = true;
+  const behavior = smooth && !switched ? 'smooth' : 'instant';
+  if (!target || target === panel || target === document.body) window.scrollTo({ top: 0, behavior });
+  else requestAnimationFrame(() => target.scrollIntoView({ behavior, block: 'start' }));
+}
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  const hash = a.getAttribute('href');
+  if (hash !== location.hash) history.pushState(null, '', hash);
+  route(hash, true);
+});
+window.addEventListener('popstate', () => route(location.hash, false));
+window.addEventListener('resize', moveInk);
+
+// Highlight the sub-tab for the part of the page being read.
+let subLinks = [], subTargets = [];
+function watchSubnav() {
+  subLinks = [...current.querySelectorAll('.subnav a')];
+  subTargets = subLinks.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+}
+function markSubnav() {
+  if (!subLinks.length) return;
+  const line = topbar.offsetHeight + 140;
+  const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  const i = atEnd ? subTargets.length - 1 : subTargets.findLastIndex(t => t.getBoundingClientRect().top <= line);
+  subLinks.forEach((a, j) => a.classList.toggle('here', j === Math.max(i, 0)));
+}
+
+let ticking = false;
+function onScroll() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => { ticking = false; update(); });
+}
+function update() {
+  markSubnav();
+  topbar.classList.toggle('scrolled', scrollY > 4);
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progress.style.width = (max > 0 ? scrollY / max * 100 : 0) + '%';
+}
+addEventListener('scroll', onScroll, { passive: true });
+
+// Fade figures and cards in as they scroll into view.
+const revealer = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (entry.isIntersecting) { entry.target.classList.add('seen'); revealer.unobserve(entry.target); }
+}), { rootMargin: '0px 0px -8% 0px' });
+document.querySelectorAll('.panel figure:not(.demo), .stats p, table.text, .pair, .run, details, .person, .card, .architecture, #logs')
+  .forEach(el => { el.classList.add('reveal'); revealer.observe(el); });
+
+// Project video in a pop-up player.
+const player = document.querySelector('#player');
+const playerVideo = player.querySelector('video');
+document.querySelectorAll('[data-player]').forEach(a => a.addEventListener('click', e => {
+  if (!player.showModal) return;
+  e.preventDefault();
+  playerVideo.src = a.dataset.player;
+  player.showModal();
+  playerVideo.play().catch(() => {});
+}));
+player.querySelector('.close').onclick = () => player.close();
+player.addEventListener('click', e => { if (e.target === player) player.close(); });
+player.addEventListener('close', () => playerVideo.pause());
+
+// Light and dark mode. Follows the system setting until someone picks one.
+const root = document.documentElement;
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+document.querySelector('.theme').addEventListener('click', () => {
+  const dark = (root.dataset.theme || (darkQuery.matches ? 'dark' : 'light')) === 'dark';
+  root.classList.add('theming');
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+  document.querySelectorAll('iframe').forEach(f => f.contentWindow?.postMessage({ theme: root.dataset.theme }, location.origin));
+  setTimeout(() => root.classList.remove('theming'), 400);
+});
+
+document.documentElement.classList.add('no-anim');
+route(location.hash, false);
+update();
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-anim')));
+document.fonts?.ready.then(moveInk);
