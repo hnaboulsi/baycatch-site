@@ -497,8 +497,13 @@ function layout() {
 aspectBtn.onclick = () => { aspect = ASPECTS[(ASPECTS.indexOf(aspect) + 1) % ASPECTS.length]; store.set('aspect', aspect); layout(); };
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 const osTheme = () => darkMQ.matches ? 'dark' : 'light';
-let theme = embedded ? osTheme() : store.get('theme', 'dark');
-if (embedded) darkMQ.addEventListener('change', () => { theme = osTheme(); applyTheme(); });
+// Embedded in the main page: use the page's light/dark choice if one was made, else the system setting.
+const pageTheme = () => { try { return window.parent.document.documentElement.dataset.theme; } catch (e) { return undefined; } };
+let theme = embedded ? (pageTheme() || osTheme()) : store.get('theme', 'dark');
+if (embedded) darkMQ.addEventListener('change', () => { if (!pageTheme()) { theme = osTheme(); applyTheme(); } });
+if (embedded) addEventListener('message', e => {
+  if (e.origin === location.origin && (e.data?.theme === 'light' || e.data?.theme === 'dark')) { theme = e.data.theme; applyTheme(); }
+});
 const themeBtn = document.getElementById('themeBtn');
 function applyTheme() {
   document.documentElement.dataset.theme = theme;
