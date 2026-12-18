@@ -1,0 +1,19 @@
+index.html
+  s_cac365d177635a::t_13f4c664d4cb44 320
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d42ec1d58340ff52698dc5bd955dc8365683239e",
+  "prompts": {},
+  "sessions": {
+    "s_cac365d177635a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "819161a0-06c6-4e60-a44a-28e604dd8b60",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "hnaboulsi <hassannaboulsi@gmail.com>"
+    }
+  }
+}
