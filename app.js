@@ -87,15 +87,14 @@ const panels = [...document.querySelectorAll('.panel')];
 const tabLinks = [...document.querySelectorAll('.tabs a')];
 const inkBar = document.querySelector('.tabs .ink');
 const topbar = document.querySelector('.topbar');
-const progress = document.querySelector('.progress span');
 let current = null;
 
 panels.forEach((panel, i) => {
   const nav = document.createElement('nav');
   nav.className = 'pager';
   nav.setAttribute('aria-label', 'Previous and next tab');
-  const link = (p, cls, label) => `<a class="${cls}" href="#${p.id}"><small>${label}</small><b>${tabLinks.find(a => a.dataset.tab === p.id).textContent}</b></a>`;
-  nav.innerHTML = (panels[i - 1] ? link(panels[i - 1], 'prev', '← Previous') : '') + (panels[i + 1] ? link(panels[i + 1], 'next', 'Next →') : '');
+  const link = (p, cls, label) => `<a class="${cls}" href="#${p.id}"><small>${label}</small><span>${tabLinks.find(a => a.dataset.tab === p.id).textContent}</span></a>`;
+  nav.innerHTML = (panels[i - 1] ? link(panels[i - 1], 'prev', 'Previous') : '') + (panels[i + 1] ? link(panels[i + 1], 'next', 'Next') : '');
   panel.append(nav);
 });
 
@@ -171,17 +170,8 @@ function onScroll() {
 function update() {
   markSubnav();
   topbar.classList.toggle('scrolled', scrollY > 4);
-  const max = document.documentElement.scrollHeight - innerHeight;
-  progress.style.width = (max > 0 ? scrollY / max * 100 : 0) + '%';
 }
 addEventListener('scroll', onScroll, { passive: true });
-
-// Fade figures and cards in as they scroll into view.
-const revealer = new IntersectionObserver(entries => entries.forEach(entry => {
-  if (entry.isIntersecting) { entry.target.classList.add('seen'); revealer.unobserve(entry.target); }
-}), { rootMargin: '0px 0px -8% 0px' });
-document.querySelectorAll('.panel figure:not(.demo), .stats p, table.text, .pair, .run, details, .person, .card, .architecture, #logs')
-  .forEach(el => { el.classList.add('reveal'); revealer.observe(el); });
 
 // Project video in a pop-up player.
 const player = document.querySelector('#player');

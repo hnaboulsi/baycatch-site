@@ -62,8 +62,7 @@ code{font:.88em/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;background:va
 .tabs a:hover{color:var(--ink)}
 .tabs a[aria-current="page"]{color:var(--ink)}
 .tabs .ink{position:absolute;z-index:0;top:50%;height:36px;margin-top:-18px;left:0;width:0;border-radius:999px;background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--line);transition:left .35s cubic-bezier(.3,.7,.2,1),width .35s cubic-bezier(.3,.7,.2,1);pointer-events:none}
-.no-anim .tabs .ink{transition:none}.progress{height:2px;width:100%}
-.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .1s linear}
+.no-anim .tabs .ink{transition:none}
 
 /* Tab panels */
 .js .panel{display:none}
@@ -79,29 +78,19 @@ code{font:.88em/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;background:va
 .subnav a{flex:none;font-size:14px;font-weight:550;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);text-decoration:none;transition:color .2s,border-color .2s,background .2s}
 .subnav a:hover{color:var(--ink);border-color:var(--box)}
 .subnav a.here{color:var(--bg);border-color:var(--ink);background:var(--ink)}
-.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:64px;padding-top:24px;border-top:1px solid var(--line)}
-.pager a{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);text-decoration:none;color:var(--ink);transition:transform .2s,box-shadow .2s,border-color .2s}
-.pager a:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--box);color:var(--ink)}
-.pager small{display:block;font-size:13px;color:var(--ink-2)}
-.pager b{font-size:18px}
-.pager .next{grid-column:2;text-align:right}
+.pager{display:flex;justify-content:space-between;gap:24px;margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:18px;font-weight:650}
+.pager small{display:block;font-size:13px;font-weight:400;color:var(--ink-2)}
+.pager a{text-decoration:none}
+.pager span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.pager .next{margin-left:auto;text-align:right}
 
 /* Hero */
-.hero{position:relative;overflow:hidden;border-radius:22px;padding:44px 40px 32px;color:#f5f5f5;background:#0a0a0a;border:1px solid #222}
-.hero h1{margin-top:0}
-.tagline{font-size:clamp(19px,2.4vw,24px);color:#d6d6d6;margin-top:10px;max-width:560px;line-height:1.4}
-.authors{display:flex;flex-wrap:wrap;gap:6px 0;margin-top:18px;font-size:15px;color:#e6e6e6}
-.authors span+span::before{content:"·";margin:0 10px;color:#8a8a8a}
-.course{margin-top:6px;font-size:15px;color:#a8a8a8}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-size:15px;font-weight:650;text-decoration:none;color:#f2f5f3;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);transition:background .2s,transform .2s,border-color .2s}
-.btn:hover{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);transform:translateY(-1px)}
-.btn.primary{background:#fff;border-color:#fff;color:#111}
-.btn.primary:hover{background:#e2e2e2;border-color:#e2e2e2;color:#111}
-.hero .demo{margin-top:30px}
-.hero .demo video,.hero .demo img{border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
-.hero figcaption{color:#b5b5b5;text-align:center}
-.hero #speed{color:#fff}
+.hero{padding-top:36px}
+.tagline{font-size:clamp(19px,2.4vw,24px);color:var(--ink-2);margin-top:10px;max-width:560px;line-height:1.4}
+.authors{margin-top:18px;font-size:15px}
+.course{margin-top:2px;font-size:15px;color:var(--ink-2)}
+.cta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:20px;font-size:15px;font-weight:550}
+.hero .demo{margin-top:28px}
 .lede{font-size:20px;line-height:1.6;margin-top:28px}
 
 /* Media and figures */
@@ -124,8 +113,8 @@ figcaption,.note{margin-top:9px}
 .log .meta{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px}
 
 /* Stats */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:20px}
-.stats p{margin:0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);font-size:14px;line-height:1.4;color:var(--ink-2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 28px;margin-top:24px;padding:18px 0;border-block:1px solid var(--line)}
+.stats p{margin:0;font-size:14px;line-height:1.4;color:var(--ink-2)}
 .stats b{display:block;margin-bottom:4px;font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
 #run .stats,#changes .stats{grid-template-columns:repeat(3,1fr)}
 
@@ -208,10 +197,6 @@ dialog#player .close:hover{background:rgba(255,255,255,.28)}
 /* Footer */
 .foot{border-top:1px solid var(--line);padding:26px 0 40px;text-align:center;font-size:14px;color:var(--ink-2)}
 
-/* Fade in on scroll */
-.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
-.js .reveal.seen{opacity:1;transform:none}
-
 @media(max-width:760px){
   :root{--bar:54px}
   body{font-size:16px}
@@ -219,7 +204,6 @@ dialog#player .close:hover{background:rgba(255,255,255,.28)}
   .brand{font-size:16px}
   .tabs a{padding:6px 10px;font-size:14px}
   .tabs .ink{height:32px;margin-top:-16px}
-  .hero{padding:30px 22px 22px;border-radius:18px}
   .run,.pair{grid-template-columns:1fr}
   #logs a span{display:none}
   #logs b{display:inline;font-weight:400}
@@ -231,8 +215,6 @@ dialog#player .close:hover{background:rgba(255,255,255,.28)}
   .arrow:before{content:"↓";font-size:20px}
   .replay{flex-direction:column;gap:4px}
   .replay .to:before{content:"↓";font-size:20px}
-  .pager{grid-template-columns:1fr}
-  .pager .next{grid-column:1}
 }
 @media(max-width:520px){
   h2{font-size:22px}
@@ -256,5 +238,4 @@ dialog#player .close:hover{background:rgba(255,255,255,.28)}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .js .reveal{opacity:1;transform:none}
 }
