@@ -8,7 +8,7 @@
 <meta property="og:image" content="media/lab167.jpg">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="logo.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=31">
 <script>document.documentElement.classList.add('js')</script>
 <script>document.documentElement.dataset.theme="dark";try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script defer src="app.js?v=18"></script>
@@ -37,7 +37,7 @@
 <section class="panel" id="introduction" aria-label="Introduction">
 <div class="hero">
 <h1>BayCatch</h1>
-<p class="tagline">A robot arm that catches a ball in flight.</p>
+<p class="tagline">A UR7e arm that catches a ball in flight.</p>
 <p class="authors">Hassan Naboulsi, Mackenzie Chan, Iffat Thasina, Chuhan Wang and Jonathan Garcia Garcia</p>
 <p class="course">Team 37, EECS C106A at UC Berkeley, Fall 2026</p>
 <nav class="cta" aria-label="Jump to">
@@ -241,9 +241,11 @@
 </section>
 
 <section class="panel" id="results" aria-label="Results">
-<div class="panel-head"><h2 class="title">Results</h2><p class="sub">How often the arm got the scoop under the ball, with the uncut run and the landing maps.</p></div>
+<div class="panel-head"><h2 class="title">Results</h2><p class="sub">How often the arm got the scoop under the ball, how fast it reacted, and where it could reach.</p></div>
+<nav class="subnav" aria-label="On this tab"><a href="#run">Catch rate</a><a href="#timing">Reaction time</a><a href="#workspace">Workspace</a><a href="#landing">Landing maps</a><a href="#sessions">By session</a></nav>
 <section id="run">
-<p>On our last night in the lab:</p>
+<h2>Catch rate</h2>
+<p>On our last night in the lab, throwing from about 1.4 m away:</p>
 <div class="stats">
 <p><b>70%</b>landed in the scoop, including bounce-outs (69 of 98)</p>
 <p><b>55%</b>stayed in the scoop (54 of 98)</p>
@@ -263,20 +265,56 @@
 <thead><tr><th>Toss</th><th>Time</th><th title="Predicted x, y in centimeters">Aim (cm)</th><th title="Planned move time">Move</th><th>Result</th></tr></thead>
 <tbody></tbody></table></div>
 </div></div>
-
-
-<details><summary>Landing maps for two sessions</summary>
-<p class="note">The original maps label balls that stayed in as "Caught" (green). For the catch rate above, we count both green and orange dots.</p>
-<div class="pair">
-<figure><video controls playsinline muted loop preload="none" src="media/heatmap-dec5.mp4" aria-label="Landing map with the second ready pose"></video><p>Second ready pose · All 106 counted throws. We reconstructed the arm's motion from planned moves.</p></figure>
-<figure><video controls playsinline muted loop preload="none" src="media/heatmap-dec7.mp4" aria-label="Landing map for our last night"></video><p>Last night · The 65 throws after we raised the catch move's speed setting in our code from 0.80 to 0.85–0.90. The pendant slider stayed at 70%.</p></figure>
-</div></details>
 </section>
+
+<section id="timing">
+<h2>Reaction time</h2>
+<p>The ball reached the scoop's rim height a median of 0.61 s after the cameras picked up the throw. In that time the cameras had to see the ball five times (median 206 ms), the catcher had to predict the landing spot, solve IK and send the move (107 ms, of which IK was a median of 28 ms), and the arm had to get there (322 ms). That left the scoop in place a few milliseconds before the ball on a typical catch.</p>
+<figure class="chart">
+<img class="chart-dark" src="media/charts/timing-dark.png?v=2" width="1800" height="1350" loading="lazy" alt="Bar chart of 35 throws showing time spent seeing the ball, computing, and moving the arm, with a dot for when the ball reached rim height">
+<img class="chart-light" src="media/charts/timing-light.png?v=2" width="1800" height="1350" loading="lazy" alt="">
+<figcaption>Each row is one of the 35 marked throws from 2:24 to 2:46 am on our last night, when we also logged the arm's joint angles. The bar ends when the scoop was within 1 cm of its target. The dot is when the ball reached rim height. Rows are sorted by how early the scoop got there.</figcaption>
+</figure>
+</section>
+
+<section id="workspace">
+<h2>Where the arm can catch</h2>
+<p>The shaded area is everywhere the scoop can reach while staying level, without any joint turning more than 1 rad from the ready pose. The color is how long the move takes at our last night's speed setting. Since the arm usually had about 0.45 s, the throws it could really catch were the ones that landed in the dark middle, not anywhere in the box. Each dot is where the catcher predicted a throw would land on our last night.</p>
+<figure class="chart chart-tall">
+<img class="chart-dark" src="media/charts/reach-dark.png?v=2" width="1620" height="1728" loading="lazy" alt="Top view of the area the scoop can reach, shaded by move time, with every predicted landing from the last night">
+<img class="chart-light" src="media/charts/reach-light.png?v=2" width="1620" height="1728" loading="lazy" alt="">
+<figcaption>Top view at rim height (0.22 m). We computed the reach from the UR7e's kinematics, not MoveIt, so it doesn't account for collisions and is an upper bound.</figcaption>
+</figure>
+</section>
+
+<section id="landing">
+<h2>Landing maps</h2>
+<p>Where each throw came down, and how far the arm moved to get there, for two sessions. These maps label balls that stayed in as "Caught" (green). For the catch rate above, we count both green and orange dots.</p>
+<div class="pair">
+<figure><video controls playsinline muted loop preload="none" src="media/heatmap-dec5.mp4" aria-label="Landing map with the second ready pose"></video><p class="note">Second ready pose. All 106 counted throws. We reconstructed the arm's motion from planned moves.</p></figure>
+<figure><video controls playsinline muted loop preload="none" src="media/heatmap-dec7.mp4" aria-label="Landing map for our last night"></video><p class="note">Last night. The 65 throws after we raised the catch move's speed setting in our code from 0.80 to 0.85–0.90. The pendant slider stayed at 70%.</p></figure>
+</div>
+</section>
+
+<details id="sessions"><summary>Catch rate across lab sessions</summary>
+<figure class="chart">
+<img class="chart-dark" src="media/charts/sessions-dark.png?v=2" width="1800" height="1050" loading="lazy" alt="Stacked bars of caught, bounced out and missed throws for six lab sessions">
+<img class="chart-light" src="media/charts/sessions-light.png?v=2" width="1800" height="1050" loading="lazy" alt="">
+<figcaption>Every throw where the arm moved and we marked the result. That's why our last night shows 107 throws here and 98 above, where we stopped at #174 and left out #24–30. We left out 11/29 (pink ball, no results marked) and 12/3 (the marking script saved results to the wrong rows).</figcaption>
+</figure>
+<p>Why the rate dropped on some nights:</p>
+<ul>
+<li><b>12/5, 21:39 (0 of 12).</b> The saved marker position was 7.9 cm off, so every prediction was off by about 8 cm, more than the 5 cm of room the ball had in the scoop. We threw 31 balls before we found it.</li>
+<li><b>12/5, 22:32 (11 of 40).</b> We re-measured the marker at the start of this session. All 19 misses came in the first 23 moves. In the last 17, every ball landed in the scoop, but 10 bounced out.</li>
+<li><b>12/6, 23:04 (1 of 6).</b> The RealSense came loose, so we corrected the marker position using the ball in the scoop instead. Recalibrating took most of the session, and we only got a few throws in.</li>
+</ul>
+<p>The rate went up after we moved the ready pose closer to the thrower (12/4 to early 12/5) and again on our last night. We changed several things at once each time, so we can't say how much each change helped.</p>
+</details>
 </section>
 
 <section class="panel" id="conclusion" aria-label="Conclusion">
 <div class="panel-head"><h2 class="title">Conclusion</h2><p class="sub">How we did against our goals, what went wrong along the way, and what we would do next.</p></div>
-<nav class="subnav" aria-label="On this tab"><a href="#goals-met">Against our goals</a><a href="#changes">Difficulties</a><a href="#flaws">Flaws and hacks</a><a href="#future">Future work</a></nav>
+<nav class="subnav" aria-label="On this tab"><a href="#goals-met">Against our goals</a><a href="#changes">Difficulties</a><a href="#flaws">Flaws and hacks</a><a href="#future">Future work</a><a href="#improvements">Improvements</a></nav>
 <h3 id="goals-met">How we did against our goals</h3>
 <p>When the cameras stayed calibrated, the arm got the scoop under 70% of throws on our last night and 79% during its best stretch. On the 18 catches we could time, the scoop beat the ball by a median of 2 ms, so we met the timing goal with almost nothing to spare. Aim was the weaker half. In replay, our five-point predictions were within 5 cm only 44% of the time. The aim correction brought the median error down to 4.4 cm, right at the edge of what the scoop could take.</p>
 <p>We stayed inside the lab's limits the whole time. On our last night the arm emptied the scoop into the bin and went back to its ready pose on its own, so we could keep throwing without touching it. We fell short on setup. Calibrating took too long to do with an audience watching, and only 55% of the balls stayed in the scoop.</p>
@@ -318,6 +356,14 @@
 <p>Before any of that, we'd bolt the cameras down and check them against the ball in the scoop at startup. On the night the marker was 7.9 cm off, we threw 31 balls before we figured out what was wrong.</p>
 <p>We'd also handle throws aimed straight at the scoop. When a ball was headed right into the scoop at its ready pose, the catcher predicted it as landing outside the workspace and didn't catch it.</p>
 <p>Finally, we'd redesign the scoop. A cylindrical cup with straight walls would keep the ball from bouncing back out, which happened to 15 of the 69 balls that landed in it on our last night. A softer material inside would slow the ball down as it lands.</p>
+<h3 id="improvements">Additional improvements</h3>
+<p>Faster calibration was the main feedback we got from course staff after our presentation. Without hardware problems, calibrating takes about 15–20 minutes. On our last day of testing, one of our Logitech C922s (the side camera, #10) broke and kept dropping to 1–10 fps. Its tripod mount was also broken, so it was hard to keep the camera still. Calibration took 2 hours that day because the camera kept disconnecting. The main fix for that is to replace the side camera.</p>
+<p>Apart from the camera, we changed calibration so it no longer needs the RealSense to find where the marker is relative to the robot. Before, we had to freedrive the arm so the wrist camera faced the marker on the wall. Now we hold the ball above the center of the scoop and compare two positions in the robot's frame: where the cameras see the ball, and where the joint angles say the scoop is. We shift the saved marker position by the difference. Skipping the RealSense step saves about 10 minutes, which brings calibration down to 15–20 minutes.</p>
+<figure class="photos setup">
+<img src="media/realsense_pillar.jpg" loading="lazy" alt="The UR7e turned toward the wall so the RealSense on its wrist faces the marker on the pillar">
+<img src="media/ball_in_scoop.jpg" loading="lazy" alt="Mackenzie holding the green ball above the center of the scoop">
+<figcaption>Left, the old way: the arm turned to face the marker on the wall. Right, the new way: Mackenzie holding the ball above the center of the scoop.</figcaption>
+</figure>
 </section>
 
 <section class="panel" id="team" aria-label="Team">
@@ -333,13 +379,17 @@
 
 <section class="panel" id="materials" aria-label="Additional materials">
 <div class="panel-head"><h2 class="title">Additional materials</h2><p class="sub">Code, CAD, data sheets, videos and every trial log we recorded.</p></div>
+<section id="video">
+<h2>Project video</h2>
+<figure><video src="media/montage.mp4" poster="media/montage-poster.jpg" controls playsinline preload="none" aria-label="BayCatch project video"></video></figure>
+</section>
 <div class="cards">
 <a class="card" href="https://github.com/hnaboulsi/baycatch"><b>Code on GitHub</b><span>hnaboulsi/baycatch: the ROS 2 package, the setup tools and the replay scripts.</span></a>
 <a class="card" href="files/catch.launch.py"><b>Launch file</b><span>catch.launch.py starts both camera nodes, the catcher and MoveIt.</span></a>
 <a class="card" href="files/catch.yaml"><b>Final config</b><span>catch.yaml, every setting from our last night.</span></a>
 <a class="card" href="files/scoop.stl" download><b>Scoop CAD (STL)</b><span>The black scoop from the demo video, without the tape.</span></a>
 <div class="card"><b>Data sheets</b><span><a href="https://www.universal-robots.com/products/ur7e/">UR7e</a> · <a href="https://robotiq.com/products/hand-e-adaptive-robot-gripper">Robotiq Hand-E</a> · <a href="https://www.logitech.com/en-us/products/webcams/c922-pro-stream-webcam.960-001087.html">Logitech C922</a> · <a href="https://www.mouser.com/datasheet/2/612/Intel_RealSense_D400_Family_Datasheet-1504203.pdf">Intel RealSense D400 series</a></span></div>
-<div class="card"><b>Videos</b><span>The <a href="media/montage.mp4" data-player="media/montage.mp4">project video</a>, the <a href="#run">uncut run</a>, the <a href="#replay">3D replay</a> and the landing maps in <a href="#run">Results</a>.</span></div>
+<div class="card"><b>Videos</b><span>The <a href="media/montage.mp4" data-player="media/montage.mp4">project video</a>, the <a href="#run">uncut run</a>, the <a href="#replay">3D replay</a> and the <a href="#landing">landing maps</a>.</span></div>
 </div>
 <section id="data">
 <h2>Raw trial logs</h2>
