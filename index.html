@@ -53,15 +53,16 @@
 </figure>
 </div>
 <div class="stats">
-<p><b>70%</b>of throws caught on our last night</p>
-<p><b>12 of 13</b>caught in our longest uncut run</p>
-<p><b>0.61 s</b>median from spotting the ball to the catch</p>
+<p><b>70%</b>of counted throws landed in the scoop on our last night</p>
+<p><b>12 of 13</b>landed in the scoop in our longest uncut run</p>
+<p><b>0.61 s</b>median time from first detection to rim height</p>
 </div>
-<div class="lede"><p>BayCatch is our final project for EECS C106A at UC Berkeley. We named it after BayMax, our robot station in Cory 105. We used two webcams to track a ball in flight and a UR7e arm to move a 3D-printed scoop under it before it landed.</p></div>
+<div class="lede"><p>We built BayCatch to see if a six-joint robot arm could catch a ball thrown from just 1.4 m away. From the moment our two webcams spotted the ball, we had a median of 0.61 s to track it in 3D, predict where it would land, solve for the joint angles and move a 3D-printed scoop into place.</p></div>
 <section id="goal">
 <h2>What we set out to do</h2>
-<p>We wanted one of us to toss a ball underhand from across the lab and have the arm catch it without anyone touching the robot, then empty the scoop and get ready for the next throw.</p>
-<p>Most of our throws were in the air for well under a second. The one in the demo clip took 0.76 s. The arm had to start moving well before the ball came down, so it had to guess where the ball would land from the first part of the flight. That meant we had to locate the ball in 3D using two webcams that didn't take frames at the same time, predict where it would come down from a handful of noisy points, and get a 6-joint arm there in under half a second while staying inside the lab's speed limits.</p>
+<p>Our TA set a target of 50%. We wanted the arm at BayMax, our station in Cory 105, to catch an underhand toss, tip the ball into a bin and get ready for the next throw on its own.</p>
+<p>The hard part was deciding when to trust the prediction. Waiting for more points gave us a better idea of where the ball would land, but left the arm less time to get there. We settled on five 3D points and committed to a single move.</p>
+<p>On our last night, 70% of the throws we counted landed in the scoop. During our best stretch, that rose to 79%.</p>
 <p>The same problem comes up anywhere a robot has to start moving before it knows exactly where an object will end up, like packages tossed between conveyors on a sorting line, a person handing a part to a robot without placing it carefully, or something knocked off a shelf. It also comes up in farming: fruit like apples and cherries bruises when it hits the ground, so a harvesting robot could catch it as it falls from the branch.</p>
 </section>
 </section>
@@ -79,7 +80,7 @@
 <h3>Design choices and trade-offs</h3>
 <p>We tracked the ball with two C922s on tripods. Our first version used the RealSense on the wrist plus one webcam, but a wrist camera swings around the moment the arm starts moving, which is exactly when you need it pointed at the ball. We dropped it early and kept the RealSense just for measuring the marker.</p>
 <p>To find the ball we thresholded green in HSV and took the biggest round blob, which took a few milliseconds a frame. With this approach anything green counts as the ball, and on 12/5 spare balls sitting on the floor got tracked while the real one was in the air.</p>
-<p>The arm commits once. After five 3D points the catcher predicts the catch point, picks a move time and sends a single joint move to the controller. We picked the duration ourselves (no MoveIt planner), so we knew before sending the move whether the arm could make it; if it couldn't, we skipped the throw. A planner would have been slower, and we'd have had no way to know how long its path would take. We gave up mid-flight corrections, though. If the sixth or seventh point shows the guess was 8 cm off, the arm is already on its way.</p>
+<p>After five 3D points, we predicted where the ball would land and sent a single joint move to the controller. We used MoveIt to solve for the joint angles and set the move duration ourselves. That let us estimate whether the arm could get there in time and skip the throw if it couldn't. The trade-off was that we couldn't correct the aim mid-flight. By the time the sixth or seventh point told us we were 8 cm off, the arm was already moving.</p>
 <p>We used a scoop because catching with the gripper fingers would have needed millisecond timing. This way the gripper just holds on to a bar.</p>
 <h3>How it would hold up in real use</h3>
 <p><b>Robustness.</b> Two tripod webcams and color tracking were cheap and quick to get working, but they were sensitive to the setup. A bumped tripod or a spare green ball in view was enough to make the arm miss. In a real installation the cameras would be bolted to a wall or the robot's table and checked against a known point every time the system starts (see <a href="#improvements">Additional improvements</a>).</p>
@@ -176,7 +177,7 @@
 </details>
 <h3 id="accuracy">How accurate did we have to be?</h3>
 <p>We threw from close range, which left very little time. On our last night, we estimated the horizontal distance from release to the catch point at about 1.4 m on average. In the demo it was only about 1 m. The ball was 7 cm across and the scoop opening was 16.9 cm, so we had about (16.9 − 7) / 2 = <strong>4.95 cm</strong> of clearance on either side.</p>
-<p>The aim correction we added on our last night brought the median error down to 4.4 cm, just inside that margin. Waiting for eight points instead of five cut the median error by 2.5 cm, but it cost us 79 ms of moving time.</p>
+<p>In replay, subtracting the average bias from our five-point predictions brought the median error down from 6.5 cm to 4.4 cm. The offset we used on the robot was slightly different. Without either correction, waiting for eight points instead of five cut the median error by 2.5 cm but left the arm 79 ms less time to move.</p>
 
 <div class="pair">
 <video src="media/prediction.mp4" poster="media/prediction.jpg" controls muted playsinline loop preload="metadata" aria-label="Predicted trajectory as each observation arrives"></video>
@@ -230,7 +231,7 @@
 <li>The catcher lines up frames from the two cameras and triangulates each 3D point. It throws out points that land far from where the cameras saw the ball.</li>
 <li>Once the ball is moving faster than 1.5 m/s and we have five points, it fits the flight, finds where the ball comes down through rim height and shifts that point by our aim correction.</li>
 <li>If that point is outside the workspace box, the arm stays put and the throw is logged as out of reach.</li>
-<li>It sends MoveIt eight IK requests from different starting guesses and keeps the answer with the smallest largest joint rotation. If any joint would turn more than 1 rad, it skips the throw.</li>
+<li>It sends MoveIt eight IK requests from different starting guesses and chooses the solution that minimizes the largest rotation any one joint has to make. If any joint would turn more than 1 rad, it skips the throw.</li>
 <li>It sets the move time from the joint that has to turn the farthest. If the scoop can't arrive 50 ms before the ball, it skips the throw.</li>
 <li>It sends one joint move to the UR controller and holds the scoop there until 0.8 s after the predicted landing.</li>
 <li>The arm carries the ball over the bin, tips it in and goes back to the ready pose.</li>
@@ -250,8 +251,8 @@
 <p><b>79%</b>landed in the scoop from 1:52 to 2:07 am, including bounce-outs (26 of 33)</p>
 </div>
 <p>We counted a catch whenever the ball landed in the scoop, even if it bounced back out. We wanted to know how often the cameras and the arm could get the scoop under the ball in time. That's what the 70% measures. Whether the ball stayed in also depended on the shape of the scoop and where the ball hit it.</p>
-<p class="note">We counted throws through #174 where the arm moved and we recorded an outcome, including cases where the arm failed to return. We excluded bad throws and three misses while the scoop was tilted toward the thrower (#24–30).</p>
-<p>Below is our longest stretch with no throws cut out. We only sped up the time between them. It's from the night we switched to our second ready pose, the position where the arm waits with the scoop level before each throw. We moved it closer to the thrower (see <a href="#ready-pose">Where the scoop waits</a>). The calibration held up the whole way through that night. We caught 12 of 13, and 11 stayed in. Over that whole session, 69 of 106 (65%) landed in the scoop and 52 of 106 (49%) stayed in.</p>
+<p class="note">We counted throws through #174 where the arm moved and we recorded an outcome, including cases where the arm failed to return. We excluded bad throws and three misses while the scoop was tilted toward the thrower (#26, #28 and #30).</p>
+<p>Below is our longest stretch with no throws cut out. We only sped up the time between them. It's from the night we switched to our second ready pose, the position where the arm waits with the scoop level before each throw. We moved it closer to the thrower (see <a href="#ready-pose">Where the scoop waits</a>). Of the 13 throws we counted, 12 landed in the scoop and 11 stayed in. Over that whole session, 69 of 106 (65%) landed in the scoop and 52 of 106 (49%) stayed in.</p>
 <div class="run">
 <div>
 <video id="runVideo" src="media/run.mp4?v=2" poster="media/run-poster.jpg" muted playsinline preload="metadata" controls aria-label="Uncut sequence of tosses 142 through 155"></video>
@@ -298,7 +299,7 @@
 <figure class="chart">
 <img class="chart-dark" src="media/charts/sessions-dark.png?v=2" width="1800" height="1050" loading="lazy" alt="Stacked bars of caught, bounced out and missed throws for six lab sessions">
 <img class="chart-light" src="media/charts/sessions-light.png?v=2" width="1800" height="1050" loading="lazy" alt="">
-<figcaption>Every throw where the arm moved and we marked the result. That's why our last night shows 107 throws here and 98 above, where we stopped at #174 and left out #24–30. We left out 11/29 (pink ball, no results marked) and 12/3 (the marking script saved results to the wrong rows).</figcaption>
+<figcaption>Every throw where the arm moved and we marked the result. That's why our last night shows 107 throws here and 98 above, where we stopped at #174 and excluded three misses with the scoop tilted (#26, #28 and #30). We left out 11/29 (pink ball, no results marked) and 12/3 (the marking script saved results to the wrong rows).</figcaption>
 </figure>
 <p>Why the rate dropped on some nights:</p>
 <ul>
@@ -314,8 +315,10 @@
 <div class="panel-head"><h2 class="title">Conclusion</h2><p class="sub">How we did against our goals, what went wrong along the way, and what we would do next.</p></div>
 <nav class="subnav" aria-label="On this tab"><a href="#goals-met">Against our goals</a><a href="#changes">Difficulties</a><a href="#flaws">Flaws and hacks</a><a href="#future">Future work</a><a href="#improvements">Improvements</a></nav>
 <h3 id="goals-met">How we did against our goals</h3>
-<p>We threw from only about 1.4 m away, so the ball reached the scoop a median of 0.61 s after the cameras first saw it. In that time the system had to track the ball, predict where it would land, solve IK and move the arm there. Even so, the arm got the scoop under 70% of throws on our last night and 79% during its best stretch. That's well over half, and we got there without spending much time making the IK faster. On the 18 catches we could time, the scoop beat the ball by a median of 2 ms, so we met the timing goal with almost nothing to spare. The aim correction brought the median error down to 4.4 cm, right at the edge of what the scoop could take.</p>
-<p>We stayed inside the lab's limits the whole time. On our last night we demonstrated the full loop: the arm caught the ball, emptied the scoop into the bin and went back to its ready pose on its own, so we could keep throwing without touching it.</p>
+<p>We threw from about 1.4 m away. From the first camera sighting to the moment the ball dropped to rim height, we had a median of 0.61 s to track the ball, predict the catch point, solve inverse kinematics and move the arm.</p>
+<p>Our TA set a target of 50%. On our last night, 69 of 98 counted throws (70%) landed in the scoop. During our best stretch, 26 of 33 (79%) landed in it. We exceeded the target without spending much time optimizing the IK solver. It already took a median of just 28 ms.</p>
+<p>On the 18 catches we could time, the scoop beat the ball by a median of 2 ms. Our margin for aiming was tight, too. The ball had 4.95 cm of clearance on either side. In replay, correcting for the average bias in our predictions brought the median error down from 6.5 cm to 4.4 cm.</p>
+<p>We demonstrated the full sequence within the lab's operating limits. The arm caught the ball, tipped it into the bin and returned to its ready pose on its own. All we had to do was throw again.</p>
 <section id="changes">
 <h2>What went wrong and what we changed</h2>
 <p>On our first night of live throws, we threw the ball 70 times. The arm moved 12 times and caught nothing. We were waiting for ten 3D points before making a prediction, and both cameras could see the ball together for only about 29% of its flight. We moved the tripods to get more overlap and eventually cut the tracker down to five points.</p>
@@ -324,7 +327,7 @@
 <h3 id="cameras-calibrated">Keeping the cameras calibrated</h3>
 <p>We reprinted the marker several times, since the nicest print reflected the overhead lights. One night the marker's saved position was off by 7.9 cm, likely from bumping the setup while retrieving balls. We threw 31 balls before we found it and didn't catch a single one.</p>
 <p>The next night the RealSense came loose. Instead, we put the ball in the scoop and compared where the webcams saw it with where the joint angles said the scoop was. They were about 8 cm apart, so we moved the saved marker position by that much.</p>
-<p>Our webcams were on light tripods about 3 m from the scoop. From that far, a camera tilting by just 1° shifts where it sees the ball by about 5 cm, which is about how much room the ball had in the scoop. Bumping a tripod leg, or even stepping on the floor next to one, could do that. We ended up spending more time recalibrating the cameras than on anything else. A rigid mount would fix this. When they stayed put, 70% of throws landed in the scoop, and that's before the timing changes in <a href="#future">Future work</a>.</p>
+<p>Our webcams were on light tripods about 3 m from the scoop. From that far, a camera tilting by just 1° shifts where it sees the ball by about 5 cm, which is about how much room the ball had in the scoop. Bumping a tripod leg, or even stepping on the floor next to one, could do that. We ended up spending more time recalibrating the cameras than on anything else. Rigid mounts would make the cameras less sensitive to accidental bumps. When they stayed put, 70% of throws landed in the scoop, and that's before the timing changes in <a href="#future">Future work</a>.</p>
 <h3 id="ready-pose">Where the scoop waits</h3>
 <p>We started with the scoop tucked in next to the pedestal. With a wall and a cabinet behind the robot, we rarely threw that far back. We wanted to give the arm the best chance at the throws that fell short, closer to us. For the second ready pose we moved the scoop forward and left so the arm had less distance to cover on those throws.</p>
 <figure class="photos setup">
@@ -352,10 +355,10 @@
 <p>On the nine misses where we recorded the joint angles, the scoop was a median of 264 ms late. We'd like to see if we can start moving after the third observation and correct the target as the next few points come in. In our replay of 81 throws, predicting after three points gave us 49 ms more time at the median, but the median error went from 6.5 to 8.9 cm. We'd try the corrections in simulation first.</p>
 <p>We'd also time the same eight requests with <a href="https://moveit.picknik.ai/main/doc/examples/ikfast/ikfast_tutorial.html">IKFast</a> plugged into MoveIt. If we called the solver directly, we'd lose MoveIt's <a href="https://github.com/moveit/moveit2/blob/main/moveit_ros/move_group/src/default_capabilities/kinematics_service_capability.cpp">collision checks</a> on the joint angles it returns. We'd keep those checks and separately check the path the arm takes when we change the target mid-flight.</p>
 <p>We'd also handle throws aimed straight at the scoop. When a ball was headed right into the scoop at its ready pose, the catcher predicted it as landing outside the workspace and didn't catch it.</p>
-<p>Finally, we'd redesign the scoop. A cylindrical cup with straight walls would keep the ball from bouncing back out, which happened to 15 of the 69 balls that landed in it on our last night, so only 54 of 98 throws (55%) stayed in. A softer material inside would slow the ball down as it lands.</p>
+<p>On our last night, 15 of the 69 balls that landed in the scoop bounced back out. Across all 98 counted throws, 54 balls (55%) stayed in. We'd test a deeper scoop with straight walls and a soft lining to see if it could absorb more of the impact and keep more balls in.</p>
 <h3 id="improvements">Additional improvements</h3>
-<p>Faster calibration was the main feedback we got from course staff after our presentation. Without hardware problems, calibrating takes about 15–20 minutes. On our last day of testing, one of our Logitech C922s (the side camera, #10) broke and kept dropping to 1–10 fps. Its tripod mount was also broken, so it was hard to keep the camera still. Calibration took 2 hours that day because the camera kept disconnecting. Until then we were mostly jiggling its cable and hoping it stayed connected, so the main fix is to replace the side camera.</p>
-<p>Apart from the camera, we changed calibration so it no longer needs the RealSense to find where the marker is relative to the robot. Before, we had to freedrive the arm so the wrist camera faced the marker on the wall. Now we hold the ball above the center of the scoop and compare two positions in the robot's frame: where the cameras see the ball, and where the joint angles say the scoop is. We shift the saved marker position by the difference. Skipping the RealSense step saves about 10 minutes, which brings calibration down to 15–20 minutes.</p>
+<p>After our presentation, the course staff asked us to speed up calibration. We used to guide the arm by hand until the wrist-mounted RealSense faced the marker. Now we hold the ball above the center of the scoop and compare where the webcams see it with where the arm's joint angles put the scoop. We shift the saved marker position by the difference. Skipping the RealSense step saves about 10 minutes and brings setup down to 15–20 minutes when both cameras work.</p>
+<p>On our last day, calibration took two hours. The side camera kept disconnecting or dropping to 1–10 fps, and its tripod mount was broken. Jiggling the cable sometimes got the feed back, but we couldn't count on it. We'd replace the camera and its mount.</p>
 <figure class="photos setup">
 <img src="media/realsense_pillar.jpg" loading="lazy" alt="The UR7e turned toward the wall so the RealSense on its wrist faces the marker on the pillar">
 <img src="media/ball_in_scoop.jpg" loading="lazy" alt="Mackenzie holding the green ball above the center of the scoop">
