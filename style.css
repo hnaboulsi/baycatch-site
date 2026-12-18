@@ -6,7 +6,6 @@
   --hi:#ececec;--hover:#f4f4f4;--box:#c8c8c8;--arrow:#5f5f5f;
   --shadow:none;
   --radius:12px;--bar:60px;
-  --serif:"Source Serif 4",Georgia,serif;
   color-scheme:light
 }
 :root[data-theme="dark"]{
@@ -26,9 +25,7 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 main{width:min(920px,92%);margin:28px auto 72px}
-main p,main li{font-family:var(--serif);font-size:18.5px;line-height:1.65}
 main p,main ul,main ol{max-width:40em}
-.stats p,.files li,.person .role,.person .facts,.note,figcaption,.tagline,.authors,.course,.panel-head .sub,.meta,.person .year,table,.flow,.replay{font-family:inherit}
 .stats p,.files li,.person .year{font-size:15px;line-height:1.5}
 .tagline,.panel-head .sub{font-size:20px;line-height:1.45}
 .authors,.course{font-size:15px;line-height:1.6}
@@ -240,7 +237,6 @@ dialog#player .close:hover{background:rgba(255,255,255,.28)}
   .lede{font-size:18px}
   .stats b{font-size:26px}
   #run .stats{grid-template-columns:1fr}
-  main p,main li{font-size:17px}
   .files li{grid-template-columns:1fr}
   .person{grid-template-columns:1fr}
   #speed{display:block;margin:4px auto}
