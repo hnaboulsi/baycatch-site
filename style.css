@@ -110,11 +110,11 @@ figcaption,.note,.meta{font-size:14px;color:var(--ink-2);line-height:1.5}
 figcaption,.note{margin-top:9px}
 #speed{margin-left:8px}
 .photos,.pair,.run{display:grid;gap:20px;grid-template-columns:1fr 1fr;align-items:center}
-.photos{max-width:640px;margin-inline:auto;gap:8px 14px;text-align:center}
+.photos{max-width:740px;gap:8px 14px}
 .photos img{aspect-ratio:1;object-fit:cover;box-shadow:var(--shadow)}
 .photos figcaption{grid-column:1/-1}
 .setup img{aspect-ratio:3/4}
-.single{max-width:320px;margin-inline:auto;text-align:center}
+.single{max-width:320px}
 .run{grid-template-columns:1.3fr 1fr;align-items:start}
 .run>*,.pair>*{min-width:0}
 .log{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
@@ -123,7 +123,7 @@ figcaption,.note{margin-top:9px}
 
 .chart{margin-top:20px}
 .chart img{border-radius:0}
-.chart-tall{max-width:760px;margin-inline:auto}
+.chart-tall{max-width:760px}
 :root[data-theme="dark"] .chart-light,:root:not([data-theme="dark"]) .chart-dark{display:none}
 details .chart{margin-top:4px}
 
