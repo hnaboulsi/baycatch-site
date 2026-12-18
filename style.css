@@ -25,7 +25,6 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 main{width:min(920px,92%);margin:28px auto 72px}
-main p,main ul,main ol{max-width:40em}
 .stats p,.files li,.person .year{font-size:15px;line-height:1.5}
 .tagline,.panel-head .sub{font-size:20px;line-height:1.45}
 .authors,.course{font-size:15px;line-height:1.6}
