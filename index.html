@@ -8,7 +8,10 @@
 <meta property="og:image" content="media/lab167.jpg">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="logo.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="style.css?v=32">
 <script>document.documentElement.classList.add('js')</script>
 <script>document.documentElement.dataset.theme="dark";try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script defer src="app.js?v=18"></script>
@@ -260,7 +263,7 @@
 <p class="note">Tosses #142–155. We sped up the gaps between throws and excluded one bad throw (#148) from the count.</p>
 </div>
 <div class="log">
-<div class="meta"><span><a href="log.html?f=trials-live-newpose-1205.csv">View CSV</a> · <a href="data/logs/trials-live-newpose-1205.csv" download>Download</a></span><span>Select a row to jump</span></div>
+<div class="meta"><span><a href="log.html?f=trials-live-newpose-1205.csv">View CSV</a> <a href="data/logs/trials-live-newpose-1205.csv" download>Download</a></span><span>Select a row to jump</span></div>
 <div class="scroller"><table id="runLog">
 <thead><tr><th>Toss</th><th>Time</th><th title="Predicted x, y in centimeters">Aim (cm)</th><th title="Planned move time">Move</th><th>Result</th></tr></thead>
 <tbody></tbody></table></div>
@@ -369,11 +372,11 @@
 <section class="panel" id="team" aria-label="Team">
 <div class="panel-head"><h2 class="title">Team</h2></div>
 <div class="people">
-<article class="person"><span class="avatar" aria-hidden="true">HN</span><h3>Hassan Naboulsi</h3><p class="year">Electrical Engineering and Computer Sciences, Senior</p><p class="bio"></p><p><span class="todo">Contributions</span></p></article>
-<article class="person"><span class="avatar" aria-hidden="true">MC</span><h3>Mackenzie Chan</h3><p class="year">Electrical Engineering and Computer Sciences, Sophomore</p><p class="bio"></p><p><span class="todo">Contributions</span></p></article>
-<article class="person"><span class="avatar" aria-hidden="true">IT</span><h3>Iffat Thasina</h3><p class="year">Electrical Engineering and Computer Sciences, Senior</p><p class="bio"></p><p><span class="todo">Contributions</span></p></article>
-<article class="person"><span class="avatar" aria-hidden="true">CW</span><h3>Chuhan Wang</h3><p class="year">Electrical Engineering and Computer Sciences, Senior</p><p class="bio"></p><p><span class="todo">Contributions</span></p></article>
-<article class="person"><span class="avatar" aria-hidden="true">JG</span><h3>Jonathan Garcia Garcia</h3><p class="year">Electrical Engineering and Computer Sciences, Senior</p><p class="bio"></p><p><span class="todo">Contributions</span></p></article>
+<article class="person"><h3>Hassan Naboulsi</h3><p class="year">Electrical Engineering and Computer Sciences, Senior</p><p class="bio"></p><p><span class="todo">Contributions</span></p></article>
+<article class="person"><h3>Mackenzie Chan</h3><p class="year">Electrical Engineering and Computer Sciences, Sophomore</p><p class="bio"></p><p><span class="todo">Contributions</span></p></article>
+<article class="person"><h3>Iffat Thasina</h3><p class="year">Electrical Engineering and Computer Sciences, Senior</p><p class="bio"></p><p><span class="todo">Contributions</span></p></article>
+<article class="person"><h3>Chuhan Wang</h3><p class="year">Electrical Engineering and Computer Sciences, Senior</p><p class="bio"></p><p><span class="todo">Contributions</span></p></article>
+<article class="person"><h3>Jonathan Garcia Garcia</h3><p class="year">Electrical Engineering and Computer Sciences, Senior</p><p class="bio"></p><p><span class="todo">Contributions</span></p></article>
 </div>
 </section>
 
@@ -383,14 +386,15 @@
 <h2>Project video</h2>
 <figure><video src="media/montage.mp4" poster="media/montage-poster.jpg" controls playsinline preload="none" aria-label="BayCatch project video"></video></figure>
 </section>
-<div class="cards">
-<a class="card" href="https://github.com/hnaboulsi/baycatch"><b>Code on GitHub</b><span>hnaboulsi/baycatch: the ROS 2 package, the setup tools and the replay scripts.</span></a>
-<a class="card" href="files/catch.launch.py"><b>Launch file</b><span>catch.launch.py starts both camera nodes, the catcher and MoveIt.</span></a>
-<a class="card" href="files/catch.yaml"><b>Final config</b><span>catch.yaml, every setting from our last night.</span></a>
-<a class="card" href="files/scoop.stl" download><b>Scoop CAD (STL)</b><span>The black scoop from the demo video, without the tape.</span></a>
-<div class="card"><b>Data sheets</b><span><a href="https://www.universal-robots.com/products/ur7e/">UR7e</a> · <a href="https://robotiq.com/products/hand-e-adaptive-robot-gripper">Robotiq Hand-E</a> · <a href="https://www.logitech.com/en-us/products/webcams/c922-pro-stream-webcam.960-001087.html">Logitech C922</a> · <a href="https://www.mouser.com/datasheet/2/612/Intel_RealSense_D400_Family_Datasheet-1504203.pdf">Intel RealSense D400 series</a></span></div>
-<div class="card"><b>Videos</b><span>The <a href="media/montage.mp4" data-player="media/montage.mp4">project video</a>, the <a href="#run">uncut run</a>, the <a href="#replay">3D replay</a> and the <a href="#landing">landing maps</a>.</span></div>
-</div>
+<h2 id="files">Code, CAD and data sheets</h2>
+<ul class="files">
+<li><a href="https://github.com/hnaboulsi/baycatch">Code on GitHub</a><span>The ROS 2 package, the setup tools and the replay scripts.</span></li>
+<li><a href="files/catch.launch.py">Launch file</a><span>catch.launch.py starts both camera nodes, the catcher and MoveIt.</span></li>
+<li><a href="files/catch.yaml">Final config</a><span>catch.yaml, every setting from our last night.</span></li>
+<li><a href="files/scoop.stl" download>Scoop CAD (STL)</a><span>The black scoop from the demo video, without the tape.</span></li>
+<li><b>Data sheets</b><span><a href="https://www.universal-robots.com/products/ur7e/">UR7e</a>, <a href="https://robotiq.com/products/hand-e-adaptive-robot-gripper">Robotiq Hand-E</a>, <a href="https://www.logitech.com/en-us/products/webcams/c922-pro-stream-webcam.960-001087.html">Logitech C922</a>, <a href="https://www.mouser.com/datasheet/2/612/Intel_RealSense_D400_Family_Datasheet-1504203.pdf">Intel RealSense D400 series</a></span></li>
+<li><b>More video</b><span>The <a href="#run">uncut run</a>, the <a href="#replay">3D replay</a> and the <a href="#landing">landing maps</a>.</span></li>
+</ul>
 <section id="data">
 <h2>Raw trial logs</h2>
 <p>While one of us threw the ball, another sat at the terminal and pressed a key after each throw. The script added that result to the latest row in the CSV.</p>
@@ -400,7 +404,7 @@
 </section>
 
 </main>
-<footer class="foot"><p>BayCatch · Team 37 · EECS C106A, Fall 2026 · <a href="https://github.com/hnaboulsi/baycatch">Code on GitHub</a></p></footer>
+<footer class="foot"><p>BayCatch, Team 37, EECS C106A, Fall 2026. <a href="https://github.com/hnaboulsi/baycatch">Code on GitHub</a></p></footer>
 <dialog id="player" aria-label="Project video"><button class="close" aria-label="Close video">✕</button><video controls playsinline preload="none"></video></dialog>
 </body>
 </html>
