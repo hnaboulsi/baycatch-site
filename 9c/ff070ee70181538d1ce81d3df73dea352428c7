@@ -1,0 +1,33 @@
+index.html
+  s_adbdf2a5a66477::t_8ae49abb96487c 40
+  s_adbdf2a5a66477::t_649e80d7359fc7 311
+  s_adbdf2a5a66477::t_066e31931e3506 244-245,247-248
+  s_adbdf2a5a66477::t_658be9763040f8 274-275,284-285,301-302
+  s_adbdf2a5a66477::t_f239403102ca7b 359-366
+  s_adbdf2a5a66477::t_87f412f03f5196 268-273,276-278,280-283,286-288,290-292,294-296,298-300,303-307,309-310,312
+  s_adbdf2a5a66477::t_c537930d9d0058 317
+  s_adbdf2a5a66477::t_9310dddd8e6d18 392
+  s_adbdf2a5a66477::t_d8cfd9d008e357 308
+  s_adbdf2a5a66477::t_5d0d7fcc75d2cb 382-385
+  s_adbdf2a5a66477::t_85f8ea715881cf 11
+style.css
+  s_adbdf2a5a66477::t_85f8ea715881cf 152
+  s_adbdf2a5a66477::t_b6af58444c3cb0 29,115-119
+  s_adbdf2a5a66477::t_3515be959ddd33 120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9cff070ee70181538d1ce81d3df73dea352428c7",
+  "prompts": {},
+  "sessions": {
+    "s_adbdf2a5a66477": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c4f898e6-905b-4c6a-ae4a-dacc02660c42",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "hnaboulsi <hassannaboulsi@gmail.com>"
+    }
+  }
+}
